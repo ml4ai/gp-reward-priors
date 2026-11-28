@@ -31041,3 +31041,29 @@ of 1.25 or more:
   - `results/repl_readout.py status` (states only for the candidate cells);
   - the replication's progress per lane;
   - the box's speed against the 157.5k floor.
+
+### 14.178 Sweep check 2026-11-28: THE REPLICATION'S LAUNCH IS CLEAN — nine first cells complete, every lane on its second; nothing due
+
+**The replication (§14.176), rule N:**
+- **18 of 332 files launched; 9 complete.** No file has a second sweep, and no run has
+  failed.
+- Each lane has finished its first cell (the full-data medium_play cells, both protocols,
+  and cand MR medium_diverse) and started its second.
+- `repl_readout.py status`:
+  - every cell is at its expected index 0;
+  - no audit note and no "ignored" sweep;
+  - no grids (none under N).
+  - The candidate cells show run states only (§14.5). The gate `REGISTERED_READ` is empty.
+- **New: `results/lane_progress.py repl|normtest`.** Per-lane progress, states only, from
+  W&B. It matches by exact (program, parameters) as the backup's index does. It replaces the
+  scratchpad helper, which was lost when the scratchpad was cleaned. Run it at every check.
+
+**C-lite (§14.177):** the waiter is watching EA–EI. It starts when the first lane frees,
+in about 18 days.
+
+**Box: median 169k steps/h** (inside the rule). At the snapshot the first cells were in
+their tails, so only 26 runs were listed; nine lanes are about 45. No damage. The registry
+(32 of 32 cells), controls, leveling, both RQ1 ladders and every companion readout are
+unchanged.
+
+**Latest files:** unchanged.
