@@ -31067,3 +31067,31 @@ their tails, so only 26 runs were listed; nine lanes are about 45. No damage. Th
 unchanged.
 
 **Latest files:** unchanged.
+
+### 14.179 Sweep check 2026-11-29: replication 18/332 complete; the box at 154k, below the floor because every lane is on a large maze at once (not load); nothing due
+
+**The replication:**
+- **27 of 332 files launched; 18 complete.** No file has a second sweep, and no run has
+  failed. `repl_readout.py status` shows no audit note.
+- Every lane has finished 2 cells and is halfway through its 3rd (the large mazes'
+  full-data cells).
+
+**Box: 43 IQL runs, median 154k steps/h**: 12% below the 175k baseline, under the 157.5k
+floor.
+- **The cause is the maze mix, not the load.** It is the same nine lanes as §14.178, which
+  ran at 169k. Mean speed by run group:
+  - this check, every lane on a large maze: 155–156k in all five groups;
+  - last check, every lane on a medium maze: 167–171k.
+- **Why they move together:** the round-robin order deals cells to EA–EI in sequence, so
+  the nine lanes run the same dataset at the same time. The next cells move to the medium
+  mazes again (each level runs medium_play → large_diverse), so the median should swing back.
+- **No action:** no lane is added. The rule's purpose, not overloading the box, is met at
+  this load. If the median stays under the floor on medium-maze cells too, drop to eight
+  lanes.
+
+No damage. The registry (32 of 32 cells), controls, leveling, both RQ1 ladders and every
+companion readout are unchanged.
+
+**C-lite:** the waiter is watching EA–EI.
+
+**Latest files:** unchanged.
