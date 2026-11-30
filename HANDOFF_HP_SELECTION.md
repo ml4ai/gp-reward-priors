@@ -31095,3 +31095,25 @@ companion readout are unchanged.
 **C-lite:** the waiter is watching EA–EI.
 
 **Latest files:** unchanged.
+
+### 14.180 Sweep check 2026-11-30: replication 36/332; the box back inside the rule (159k) on a mixed set of mazes; nothing due
+
+**The replication:**
+- **45 of 332 files launched; 36 complete.** No file has a second sweep, no run has failed,
+  and `repl_readout.py status` shows no audit note.
+- Every lane has finished 4 cells. All of the sparsity block's full-data cells (both
+  protocols) and the task cells are complete.
+- EA–EH are on the trivial cells (mean-constant and zero, all four mazes). EI has started
+  the ladders (cand r16 medium_play MR).
+
+**Box: 45 IQL runs, median 159k steps/h**: inside the rule. This confirms §14.179's reading
+that the dip came from the maze mix:
+- medium mazes 161–162k;
+- large mazes 156k;
+- r16 medium_play 162k.
+No damage. The registry (32 of 32 cells), controls, leveling, both RQ1 ladders and every
+companion readout are unchanged.
+
+**C-lite:** the waiter is watching EA–EI.
+
+**Latest files:** unchanged.
