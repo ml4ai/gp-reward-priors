@@ -31117,3 +31117,28 @@ companion readout are unchanged.
 **C-lite:** the waiter is watching EA–EI.
 
 **Latest files:** unchanged.
+
+### 14.181 Sweep check 2026-12-01: replication 62/332, every lane on r16; a transient W&B 500 (retried clean); nothing due
+
+**W&B returned HTTP 500 errors** from `api.wandb.ai/graphql` to four scripts in the first pass
+(`lane_progress.py`, `box_status.py`, both `ladder_status.py` runs). The tracebacks pass
+through wandb's own retry wrapper, so each request failed several times before giving up.
+- The other eight readouts ran the same kinds of queries in the same minutes and succeeded.
+- **Re-run alone, all four came back clean.** This was a transient server-side fault, not
+  our code.
+- If it recurs: stagger the check's scripts (about 13 start at once, several walking all
+  750+ sweeps in IQL-pref), and add a retry with backoff around the sweep listing.
+
+**The replication:**
+- **71 of 332 files launched; 62 complete.** No file has a second sweep, no run has
+  failed, and `repl_readout.py status` shows no audit note.
+- The sparsity block's full-data, task and trivial cells (both protocols) are all complete.
+- **Every lane is on r16:** 6–7 cells done each, mostly the large mazes' r16 cells.
+
+**Box: 43 IQL runs, median 162k steps/h**: inside the rule. The r16 runs on the large
+mazes run at 162–169k. No damage. The registry (32 of 32 cells), controls, leveling, both
+RQ1 ladders and every companion readout are unchanged.
+
+**C-lite:** the waiter is watching EA–EI.
+
+**Latest files:** unchanged.
