@@ -31142,3 +31142,20 @@ RQ1 ladders and every companion readout are unchanged.
 **C-lite:** the waiter is watching EA–EI.
 
 **Latest files:** unchanged.
+
+### 14.182 Sweep check 2026-12-02: replication 72/332; r16 finishing, r32 started; nothing due
+
+**The replication:**
+- **81 of 332 files launched; 72 complete.** No file has a second sweep, no run has
+  failed, and `repl_readout.py status` shows no audit note.
+- Every lane has finished 8 cells.
+  - EA–ED are on r16's last cells (large_diverse NMR and the ensemble mean, both protocols).
+  - EE–EI have started r32 (medium_play MR, PT and NMR).
+- All scripts ran clean on the first pass; there were no W&B errors this time.
+
+**Box: 45 IQL runs, median 161k steps/h**: inside the rule. No damage. The registry (32 of
+32 cells), controls, leveling, both RQ1 ladders and every companion readout are unchanged.
+
+**C-lite:** the waiter is watching EA–EI.
+
+**Latest files:** unchanged.
