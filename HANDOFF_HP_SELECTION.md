@@ -31642,3 +31642,66 @@ The author's answer to §14.187's (a)/(b) and §14.190's hopper call: **keep all
   to finish and the author's go-ahead. Its prerequisite, the robomimic loader and robosuite
   evaluation env (horizon 500, 50 rollouts), can be built before then.
 - **Step 2's rule then picks from all five**, by its headroom gap (§14.185).
+
+### 14.192 §14.185 step 1's robomimic prerequisite BUILT (author's go-ahead, 2026-12-05): the loader, the evaluation env, and a box probe of the simulator
+
+**`algorithms/offline/robomimic_env.py`:**
+- **`qlearning_robomimic(path)`, the dataset:** PT's flattening exactly (§14.187, §14.191).
+  - Demos in file order (`list(f["data"].keys())`). Transitions t = 0 … T − 2 of each demo
+    (`range(traj_len − 1)`).
+  - The observation is PT's nine keys in PT's order: `object`, joint pos / cos / sin / vel,
+    eef pos and quat, gripper qpos and qvel. That is 49 dims for Lift, 53 for Can and Square.
+  - The reward is the file's sparse 0/1 success reward. The terminals are the file's `dones`;
+    they mark success, so runs use `drop_terminals` (§14.185).
+  - h5py only, no robomimic install. **Self-test: equal, array by array, to PT's loop**
+    transcribed from `qlearning_robosuite_dataset` (§14.187), demo order and traj/seg indices
+    included.
+- **`RobomimicEnv`, the evaluation env;** gym ids `robomimic-{lift,can,square}-mh-v0` are
+  registered on import, with `max_episode_steps` 500.
+  - It rebuilds the robosuite env from the file's own `env_args`, with no renderer, no
+    camera, `ignore_done`, and no reward shaping.
+  - Observations are flattened with PT's keys (robosuite's `object-state` read as `object`).
+  - **The reward is 1 on the step the task is solved** (`_check_success`), and **the episode
+    ends at success or 500 steps.** So a return is 1 for a success and 0 for a failure, and
+    `eval_actor`'s mean return is the success rate (×100 in the readout).
+  - robosuite is imported only when an env is built. Self-tested on a stand-in robosuite env:
+    the flat observation, the return of 1 ending at success, and a failure at the horizon.
+- On the analysis Mac (no gym) a minimal stand-in lets the module self-test; the box always
+  uses real gym.
+
+**`algorithms/offline/iql_eval.py` (D4RL runs unchanged):**
+- `_base_dataset` gives a robomimic env id `qlearning_robomimic` in place of
+  `d4rl.qlearning_dataset`, at all three task-reward sites (task, trivial, heuristic).
+- A learned or heuristic reward on robomimic is refused with a clear error. That is Study
+  2's, and not built.
+- Evaluation needs no change: `gym.make(config.env)` builds the registered env in the
+  parallel workers.
+- Not built yet, for step 1's own section: the configs (PT's robosuite IQL settings from its
+  `configs/adroit_config.py`, `n_episodes` 50, `drop_terminals`, `normalize_reward` 0) and
+  the seeds 201–205 queue.
+
+**`results/robomimic_probe.py`, the box check before any robomimic IQL run** ("test them
+first", §14.185):
+1. robosuite's version and simulator backend.
+2. The loader's transition count against step 0's PT-flattening lengths (Lift 30,827, Can
+   62,456, Square 80,431), plus the dims, terminals and reward-1 count.
+3. **Demo replay:** the first 5 demos per task, reset to the recorded initial state (the
+   demo's `model_file` and `states[0]`, as robomimic's playback does), then driven open-loop
+   by the recorded actions. It reports the max state error over the first 50 steps and over
+   the whole demo, the observation error at t = 0, and whether the replay succeeds. A matching
+   simulator tracks the states and succeeds; a version mismatch drifts within a few steps.
+4. **The eval env:** 20 random steps, checking that its observation dim equals the dataset's.
+- The no-robosuite path was tested here. The replay can only run on the box.
+
+**Which environment:** the probe runs where robomimic IQL would run. robosuite must not be
+installed into the environment the replication's lanes run in while they run, since pip could
+upgrade torch or numpy under them.
+- Probe first in the `pt` environment, which ran step 0 and is PT's. It reports whether
+  robosuite is there, its version, and whether it replays v0.1.
+- Where step 1's IQL runs (it needs both the IQL code's dependencies and a robosuite that
+  replays v0.1) is decided from that report, before step 1.
+
+**Box commands** (from `~/iqlpref`):
+1. `git pull --recurse-submodules`
+2. in the `pt` environment: `python results/robomimic_probe.py --root ~/robomimic`
+- Paste the printout, or copy `exp/robomimic_probe/probe.json` over.
