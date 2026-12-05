@@ -31821,3 +31821,44 @@ the clone's own interpreter and pip by full path, so nothing can land in `pt`:
 
 **Next:** `git pull`, then the same probe in `pt_robo`. If another 2020-vs-2025 gap appears,
 it is reported and fixed the same way, before any robomimic IQL run.
+
+### 14.195 The robomimic probe PASSES in `pt_robo` (author, 2026-12-05): robosuite 1.2.0 reproduces the v0.1 data; the evaluation env matches the dataset
+
+After §14.194's two fixes, the probe ran in `pt_robo` (robosuite 1.2.0, mujoco_py 2.1.2.14).
+`exp/robomimic_probe/probe.json` is copied over, and every number below is checked against
+it.
+
+**(3) Demo replay: 5 demos per task**, each reset to its recorded initial state and driven
+open-loop by its recorded actions:
+
+| task | observation error at t = 0 | max state error, first 50 steps | max state error, whole demo | replays reaching success |
+|---|---|---|---|---|
+| Lift | 0 | 2.2e-4 (four of five ≤ 1.3e-12) | 3.0e-3 | 5 / 5 |
+| Can | ≤ 6.0e-8 | ≤ 1.6e-10 | 0.68 (`demo_1`); others ≤ 1.2e-2 | 5 / 5 |
+| Square | ≤ 1.0e-7 | ≤ 8.4e-10 | 3.96 (`demo_0`); others ≤ 3.0e-2 | 5 / 5 |
+
+- **The start is exact** to float32 rounding, and **the first 50 steps track the recorded
+  states to 1e-10 or better** (one Lift demo 2e-4). The simulator, model and controller match
+  the ones the data were recorded with.
+- Later in a few long demos the open-loop replay drifts. The state vector includes
+  velocities, and replay through contact is chaotic (robomimic documents the same for its
+  own playback). **Every one of the 15 replays still reaches success.**
+- **(4) The evaluation env:** observation dims 49 / 53 / 53, equal to the dataset's. Twenty
+  random steps give reward 0 and no success.
+
+**The step 1 prerequisite is met (§14.185):** the robomimic loader (§14.193) and the
+evaluation env work. **`pt_robo` is the environment for step 1's robomimic runs.**
+Locomotion runs stay in `pt`.
+- pip's warning about robosuite's `mujoco-py==2.0.2.9` pin is moot: the replay shows that
+  2.1.2.14 reproduces the data.
+
+**Still to do for step 1 (its own section, before its runs):**
+- the robomimic IQL configuration: PT's robosuite settings from its `configs/adroit_config.py`
+  (to be read), `n_episodes` 50, `drop_terminals`, `normalize_reward` 0;
+- the locomotion configurations: `configs/offline/iql/{hopper,walker2d}` medium-replay, the
+  task reward rescaled as IQL does it (`normalize_reward` on), terminals kept;
+- the queue files for 75 runs, seeds 201–205;
+- §14.185's "test on the task reward first": one short robomimic IQL smoke run in `pt_robo`,
+  to check that training, evaluation and logging work end to end. It can wait for a free
+  lane.
+- All of it waits for the replication and the author's go-ahead (§14.185).
