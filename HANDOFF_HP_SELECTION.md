@@ -31177,3 +31177,23 @@ RQ1 ladders and every companion readout are unchanged.
 **C-lite:** the waiter is watching EA–EI.
 
 **Latest files:** unchanged.
+
+### 14.184 Sweep check 2026-12-04: replication 108/332 — r16 and r32 complete, every lane on r64; nothing due
+
+**The replication:**
+- **117 of 332 files launched; 108 complete.** No file has a second sweep, no run has
+  failed, and `repl_readout.py status` shows no audit note.
+- **Complete:** full data (32), task (4), trivial (8), r16 (32) and r32 (32), all in both
+  protocols.
+- Every lane is halfway through its first r64 cell (medium_play and medium_diverse).
+- **The sparsity block:** 108 of 172 cells. That leaves r64 and r128, 64 cells, about 7 per
+  lane: about 3.5 days. Then its registered readings.
+- All scripts ran clean.
+
+**Box: 45 IQL runs, median 166k steps/h**: inside the rule (medium-maze cells). No damage.
+The registry (32 of 32 cells), controls, leveling, both RQ1 ladders and every companion
+readout are unchanged.
+
+**C-lite:** the waiter is watching EA–EI.
+
+**Latest files:** unchanged.
