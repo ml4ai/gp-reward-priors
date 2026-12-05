@@ -31862,3 +31862,78 @@ Locomotion runs stay in `pt`.
   to check that training, evaluation and logging work end to end. It can wait for a free
   lane.
 - All of it waits for the replication and the author's go-ahead (§14.185).
+
+### 14.196 §14.185 step 1 WRITTEN (author's go-ahead, 2026-12-05): configs, 15 sweeps, 3 queues and a launcher that waits for the replication; four choices for the author to confirm
+
+**The runs:** 5 candidates × task / zero / mean × seeds 201–205 = 15 grid sweeps of 5 runs,
+75 IQL runs (`addsel.py`, `addsel_sweeps/`, lineage ADDSEL). `addsel.py --selftest` checks
+every file: the seeds, the config, no reward model, terminals per domain, rescaling, and the
+trivial settings.
+
+**Locomotion** (hopper and walker2d medium-replay, in `pt`): the repo's CORL configs
+`configs/offline/iql/{hopper,walker2d}/medium_replay_v2.yaml` (β, target rate and actor type
+as they set them; 10 evaluation episodes; eval every 5,000 steps).
+- **Terminals KEPT**, since falls are real terminations (§14.185).
+- **Task reward rescaled, 1000 / (max return − min return)** (§14.185). `normalize_reward 1`
+  is set explicitly, because the two configs differ: hopper's says true, walker2d's says
+  false.
+- **Zero and mean:** `trivial_reward`, with `normalize_reward 0` (a zero reward has no return
+  range).
+
+**Robomimic** (Lift, Can and Square mh, in `pt_robo`): new configs
+`configs/offline/iql/robomimic/<task>_mh.yaml` carrying **PT's robosuite settings**, read from
+its `configs/adroit_config.py` and `robosuite_train_offline.py`:
+- learning rates 3e-4 (actor, value, critic), hidden (256, 256), discount 0.99;
+- expectile 0.7 (`iql_tau`), temperature 0.5 (`beta`), actor dropout 0.1, target rate 0.005;
+- batch 256, 1M steps, horizon 500, a Gaussian actor;
+- `drop_terminals` (they mark success); the task reward is 0/1, unnormalized;
+- 50 evaluation episodes, eval every 5,000 steps.
+- `addsel_sweeps/launch.sh` runs a robomimic sweep with `pt_robo`'s `bin` first on `PATH`, so
+  its wandb agent and python are the clone's.
+
+**Queues** (`queues/addsel_F{A,B,C}.txt`):
+- FA on "0 1 2 3 4": hopper × 3, walker2d task and zero;
+- FB on "1 2 3 4 5": walker2d mean, Lift × 3, Can task;
+- FC on "0 1 3 4 5": Can zero and mean, Square × 3.
+- All three pass `DRY_RUN=1`. Queue items carry no lineage tag: `stage4_queue.sh` is NOT
+  edited, because the replication's lanes are executing it and bash reads a running script
+  from disk. The launcher checks the ADDSEL mark itself.
+
+**`queues/addsel_launch.sh`** checks first and changes NOTHING if any check fails:
+- no replication lane is running (step 1 follows the replication, §14.185);
+- no addsel lane or log exists;
+- every queued file exists and carries ADDSEL;
+- the three queues validate;
+- `pt_robo` has wandb and python.
+Then it launches FA, FB and FC. With C-lite on a freed lane, that is about 19 runs, inside the
+speed rule.
+
+**`iql_eval.py`: one new switch, `trivial_task_scale`, default 0, so every run before this
+section is unchanged.**
+- At k > 0 the "mean" constant is the task reward's mean after `modify_reward` at index k,
+  instead of the raw mean.
+- Self-tested on the REAL `modify_reward` and `trivial_rewards`, extracted from
+  `iql_eval.py`'s source:
+  - the rescaled mean equals the raw mean × 1000 / (max − min return);
+  - the default is still the raw mean;
+  - robomimic names are untouched by `modify_reward`.
+
+**FOR THE AUTHOR TO CONFIRM before step 1** (each is a single constant or config line):
+1. **The locomotion mean-constant scale.** §14.185 says the "task reward's mean", and the task
+   reward is used rescaled.
+   - Written: the mean of the RESCALED task reward (`addsel.MEAN_TASK_SCALE = 1`), so the
+     constant sits on the scale the task run trains on.
+   - Alternative: the raw mean (`= 0`). The scale matters, since IQL's advantage weights are
+     exp(β·A).
+2. **Robomimic evaluation: 50 rollouts, as §14.185 registers.** PT's README runs 10
+   (`--eval_episodes 10`). Kept at 50.
+3. **Robomimic state normalization off** (`normalize: false`), as PT's jaxrl IQL has none. The
+   repo's locomotion configs normalize.
+4. **Evaluation cadence: every 5,000 steps,** so "the mean of the last ten evaluations" covers
+   the last 50,000 steps. That is the repo's locomotion default and PT's script default; PT's
+   README uses 100,000.
+
+**§14.185's "test on the task reward first": a short robomimic smoke run** in `pt_robo`.
+CPU only, W&B offline, nothing logged to the project, about minutes. It checks training,
+evaluation and logging end to end, and can run now beside the lanes:
+`cd ~/iqlpref && WANDB_MODE=offline ~/anaconda3/envs/pt_robo/bin/python algorithms/offline/iql_eval.py --config_path configs/offline/iql/robomimic/lift_mh.yaml --max_timesteps 10000 --eval_freq 5000 --n_episodes 10 --device cpu --seed 0 --group addsel-smoke`
