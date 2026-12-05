@@ -31311,3 +31311,66 @@ rule is descriptive with a fixed margin, not a test.
 **Output:** `results/addsel_readout.py` (or similar) prints the per-dataset
 means ± sd, the gaps with intervals, the eligibility table and the selection, saved as
 `results/addsel_readout_latest.txt`. Report the reading in its own section.
+
+### 14.186 §14.185 step 0 BUILT (author's go-ahead, 2026-12-05): `results/addsel_step0.py`, the three no-IQL measurements, for the box
+
+**What it measures** (§14.185 step 0). Only reference data are read: PT's label files, the
+D4RL datasets and the robomimic hdf5 files. No IQL, no learned reward, no GPU.
+1. **Ties:** per candidate, the label values and their counts, the tie fraction, and the
+   tie-free 70% training pool, round(0.70 × tie-free pairs) as `split_pref_nt_seeds.py`
+   computes it. Flagged against 64 (eligibility) and 128 (a ladder from r128). A tie is any
+   label value other than 0 and 1; the report prints the values found, so the encoding is
+   visible.
+2. **Robomimic terminals:** Lift, Can and Square mh low_dim, in every file version found. Per
+   demo:
+   - where dones = 1, and whether only at the last step;
+   - the reward at a done;
+   - whether the demo reaches reward 1, and whether on its last step;
+   - how many dones a `range(T − 1)` loader keeps.
+   PT's own `qlearning_robosuite_dataset` is found in the PT clone and **printed verbatim**,
+   so the report shows what PT's pipeline did instead of assuming it. `env_args` (the
+   robosuite version) is printed per file.
+3. **Label alignment:** both segment starts of every pair are checked against each version
+   we might load:
+   - **D4RL:** `get_dataset()` (episodes end at terminals or timeouts) and
+     `qlearning_dataset()` (episodes end where next_obs ≠ the next obs, or at a terminal);
+   - **robomimic:** each file × demo order (natural or file order) × flattening (all steps
+     or drop the last).
+   For each, the check is whether every segment fits and how many cross a boundary. A
+   version with all segments fitting and none crossing is CONSISTENT. A candidate with no
+   consistent version leaves the list, with no repair (§14.185).
+- **Cross-check of the label decoding:** the same tie count on PT's AntMaze labels, against
+  our measured 64% (large_play) and 29% (medium_diverse), §14.2. A disagreement is flagged,
+  and then the tie numbers are not trusted.
+- **Safety:** PT's labels are pickles. They are read with a restricted unpickler that admits
+  only numpy arrays and builtin containers, so a pickle cannot run code.
+- **`_q100`:** the PT label directory names and file names are printed in full. The
+  alignment test at `--query-len 100` (the default) against other lengths shows whether
+  "q100" is the segment length.
+
+**Checked here:** `--selftest`:
+- a code-running pickle is refused;
+- the tie and pool counts;
+- the alignment check, crossing counts included;
+- a full synthetic run with stubbed D4RL, a synthetic robomimic file and a PT tree. It
+  checks:
+  - the AntMaze cross-check passes;
+  - hopper aligns under `get_dataset` only;
+  - Lift aligns under drop-last only, not all steps;
+  - the terminals are found at the last step, with the `range(T − 1)` loader keeping 0;
+  - PT's loader source is extracted exactly.
+
+**Box commands** (from `~/iqlpref`; the downloads are the author's):
+1. `git pull --recurse-submodules`
+2. PT's repo (labels and loader):
+   `git clone https://github.com/csmile-1006/PreferenceTransformer.git /media/mule/scratch/loren/PreferenceTransformer`
+3. The robomimic mh low_dim files, with robomimic's own downloader (it lays out
+   `<dir>/<task>/mh/low_dim*.hdf5`):
+   `python -m robomimic.scripts.download_datasets --download_dir /media/mule/scratch/loren/robomimic --tasks lift can square --dataset_types mh --hdf5_types low_dim`
+   - This fetches the version of the installed robomimic. If no file aligns, fetch the
+     other version (v0.1 or v1.5) into the same tree. The script checks every file it
+     finds.
+4. The D4RL locomotion datasets download themselves on first `get_dataset()`.
+5. `python results/addsel_step0.py --pt-dir /media/mule/scratch/loren/PreferenceTransformer --robomimic-root /media/mule/scratch/loren/robomimic`
+   - It prints the report and writes `exp/addsel_step0/step0.json`. Paste the printout,
+     or copy the JSON over, and the reading goes in its own section.
