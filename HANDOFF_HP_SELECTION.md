@@ -31720,3 +31720,51 @@ upgrade torch or numpy under them.
   - If the probe shows robosuite missing, or not replaying v0.1, the options are for the
     author: a separate conda environment for robomimic (created, not cloned over `pt`, and
     never touching it), or installing into `pt` only once the box is idle.
+
+### 14.193 The robomimic probe READ (author ran it in `pt`, 2026-12-05): the loader VERIFIED on the real files; robosuite is not installed, so the simulator half waits on an AUTHOR DECISION
+
+`exp/robomimic_probe/probe.json` is copied to the analysis Mac, and every number below is
+checked against it and against step 0's `step0.json`.
+
+**(2) The loader, VERIFIED** on the box's v0.1 files:
+
+| task | transitions | = step 0's PT flattening | obs / action dims | terminals | reward-1 transitions |
+|---|---|---|---|---|---|
+| Lift | 30,827 | yes | 49 / 7 | 1,212 | 1,212 |
+| Can | 62,456 | yes | 53 / 7 | 1,208 | 1,208 |
+| Square | 80,431 | yes | 53 / 7 | 1,211 | 1,211 |
+
+- The terminal counts equal step 0's count of success dones kept by PT's `range(T − 1)`
+  loop (§14.187), on every task.
+- Every terminal falls on a reward-1 transition. So `qlearning_robomimic` produces the array
+  PT's labels index (§14.187, §14.191).
+
+**(1), (3), (4) not run: robosuite is not installed in `pt`,** the box's only environment.
+
+**What is needed:** a robosuite that replays the **v0.1** data, on which PT's labels and our
+loader stand.
+- robomimic's v0.1 dataset page (the one PT's README cites) pairs v0.1 with **robosuite
+  v1.2** (mujoco-py).
+- `pt` already runs mujoco-py (d4rl's AntMaze uses it).
+- The probe's replay (3) is the test of whichever version is installed. Nothing robomimic
+  runs until it passes.
+
+**AUTHOR TO DECIDE, before step 1.** The rule stands: nothing is installed into `pt` while
+any lane runs (§14.192).
+- **(A) now, safely: a clone of `pt` for robomimic.**
+  - `conda create -n pt_robo --clone pt` only reads `pt`.
+  - Then, in `pt_robo` only: `pip install --no-deps robosuite==1.2.0`. `--no-deps` keeps the
+    clone's mujoco-py, torch and numpy as they are, and adds `numba` only if robosuite asks
+    for it.
+  - Then the probe in `pt_robo`. The clone has the whole IQL stack, so step 1's robomimic
+    runs would run there too.
+  - Costs: disk in `~` for the clone's copy of `pt`, and robosuite 1.2.0 is from 2020, so
+    it may not import on Python 3.12. The probe says which.
+- **(B) later: install into `pt` once the box is idle,** after the replication and C-lite.
+  This delays the robomimic replay check by about two weeks.
+- **(C) a newer robosuite (1.4 or later, mujoco bindings)** in a separate environment. The
+  data were collected under v1.2, so this is probably a simulator mismatch. The replay would
+  show it, but if it drifts, the v0.1 data would need regenerating, which conflicts with the
+  labels' alignment.
+- **Recommended: (A).** It touches nothing running, keeps v0.1 and its alignment, and the
+  probe decides quickly whether it works.
