@@ -32011,3 +32011,11 @@ first crash is at 21:01:44; every run created before that runs or finished norma
 - The C-lite waiter watches EA–EI only, so EJ's end does not start C-lite.
 - At the next checks, watch the speed rule (about 50 runs for about 36 h).
 - Readouts skip the superseded sweeps, so each re-run is its cell's only sweep.
+
+**DONE (author, on the box, 2026-12-05): EJ launched** on "1 2 3 4 5", after pulling e3adaa1.
+- **At the next sweep check, confirm:**
+  - each of the three cells has one new (non-superseded) sweep, its runs starting cleanly;
+  - no IQL run has crashed since the pull;
+  - the full list of sweeps with crashed runs since 21:00 UTC, anything beyond the three is
+    superseded and repaired the same way;
+  - the box's speed against the floor, with 10 lanes.
