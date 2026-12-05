@@ -31364,12 +31364,15 @@ D4RL datasets and the robomimic hdf5 files. No IQL, no learned reward, no GPU.
 1. `git pull --recurse-submodules`
 2. PT's repo (labels and loader):
    `git clone https://github.com/csmile-1006/PreferenceTransformer.git ~/PreferenceTransformer`
-3. The robomimic mh low_dim files, with robomimic's own downloader (it lays out
-   `<dir>/<task>/mh/low_dim*.hdf5`):
-   `python -m robomimic.scripts.download_datasets --download_dir ~/robomimic --tasks lift can square --dataset_types mh --hdf5_types low_dim`
-   - This fetches the version of the installed robomimic. If no file aligns, fetch the
-     other version (v0.1 or v1.5) into the same tree. The script checks every file it
-     finds.
+3. The robomimic mh low_dim files, **v0.1, downloaded directly** (no install). Installing
+   robomimic into the box's environment could upgrade torch or numpy under the running
+   replication lanes. The URLs are verbatim from robomimic v0.1.0's `DATASET_REGISTRY`.
+   PT's README points to the v0.1 dataset page ("robomimic_v0.1.html") and gives
+   `--query_len {100|50}` for robosuite, so `_q100` is most likely the segment length; the
+   alignment check settles it.
+   `for t in lift can square; do mkdir -p ~/robomimic/$t/mh && wget -c -O ~/robomimic/$t/mh/low_dim.hdf5 http://downloads.cs.stanford.edu/downloads/rt_benchmark/$t/mh/low_dim.hdf5; done`
+   - If v0.1 does not align, v1.5 is in the Hugging Face repo `robomimic/robomimic_datasets`
+     (`v1.5/<task>/mh/low_dim_v15.hdf5`). Its URL would be looked up first, not guessed.
 4. The D4RL locomotion datasets download themselves on first `get_dataset()`.
 5. `python results/addsel_step0.py --pt-dir ~/PreferenceTransformer --robomimic-root ~/robomimic`
    - It prints the report and writes `exp/addsel_step0/step0.json`. Paste the printout,
