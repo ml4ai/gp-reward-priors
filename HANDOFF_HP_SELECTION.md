@@ -31705,3 +31705,8 @@ upgrade torch or numpy under them.
 1. `git pull --recurse-submodules`
 2. in the `pt` environment: `python results/robomimic_probe.py --root ~/robomimic`
 - Paste the printout, or copy `exp/robomimic_probe/probe.json` over.
+- **Safety for the running replication:** each new replication run reads `iql_eval.py` from
+  disk, so after `git pull` the replication's runs import the new module. So the import is
+  guarded, and so is the gym registration inside it. Any robomimic failure becomes a warning,
+  and only a robomimic env id raises. **D4RL (AntMaze) runs cannot be broken by it,** and
+  their dataset path is the same `d4rl.qlearning_dataset(env)` call as before.
