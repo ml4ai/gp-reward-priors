@@ -31381,3 +31381,79 @@ D4RL datasets and the robomimic hdf5 files. No IQL, no learned reward, no GPU.
   author's home directory on the box (`~` = `/home/champlin`), not on the storage drive.
   The storage drive holds the W&B backup only. The commands above now use
   `~/PreferenceTransformer` and `~/robomimic`.
+
+### 14.187 §14.185 STEP 0 READ (author ran `addsel_step0.py` on the box, 2026-12-05): ties pass everywhere; hopper, walker2d and Lift align; Can and Square align under PT's own flattening but for ONE straddling segment each (AUTHOR TO DECIDE); robomimic terminals mark success
+
+Run in the box's `pt` environment, with PT cloned to `~/PreferenceTransformer` and robomimic
+**v0.1** mh low_dim downloaded to `~/robomimic`. `exp/addsel_step0/step0.json` is copied to
+the analysis Mac; I checked every number below against it. No IQL, no learned reward.
+
+**The label decoding is validated.** PT encodes a tie as −1. PT's AntMaze labels give
+63.7% (large_play) and 28.8% (medium_diverse) ties, against our 64% and 29% (§14.2). So the
+tie counts below are trusted.
+
+**(1) Ties and tie-free 70% training pools (500 labels each).** Every candidate clears 64
+(eligibility) and 128 (a ladder from r128, as on AntMaze):
+
+| candidate | ties | tie-free | training pool |
+|---|---|---|---|
+| hopper-medium-replay-v2 | 191 (38%) | 309 | 216 |
+| walker2d-medium-replay-v2 | 117 (23%) | 383 | 268 |
+| Lift_mh | 194 (39%) | 306 | 214 |
+| Can_mh | 156 (31%) | 344 | 241 |
+| Square_mh | 95 (19%) | 405 | 284 |
+
+**(3) Label alignment** (segment length 100):
+- **hopper and walker2d: ALIGNED under `d4rl.qlearning_dataset`** (0 + 0 segments crossing).
+  `get_dataset()` gives 198–219 crossings per member, so PT's indices address
+  `qlearning_dataset`'s arrays, which drop each timeout's last step. **Our locomotion loader
+  must index the labels into those arrays.**
+- **Lift: ALIGNED under file order with each demo's last step dropped** (0 + 0). That is
+  exactly PT's `qlearning_robosuite_dataset`: `list(f['data'].keys())`, then
+  `range(traj_len − 1)`. The other three flattenings give 353–446 crossings.
+- **Can and Square: under that same flattening, 999 of 1,000 segments fit inside one demo,
+  and ONE straddles a boundary** (Can 0 + 1, Square 1 + 0). Every other flattening gives
+  176–260 crossings per member. So the labels index PT's own array; a single pair in each
+  dataset spans two demos.
+  - My script marked them "leaves the list". That is MY strict reading of §14.185 ("segment
+    starts fall inside demos with room for the segment length").
+  - §14.185 does not say whether one straddling segment means a candidate "cannot be
+    aligned". **The author decides, before step 1:**
+    - **(a) strict:** they leave, and Lift is the only robomimic candidate;
+    - **(b) aligned:** the version is identified unambiguously. The straddling pair stays as
+      PT's own pipeline had it, which is not a repair, and it is disclosed;
+    - **(c) aligned with the pair dropped:** this would be a repair, which §14.185 rules
+      out.
+  - **Recommended: (b).** Alignment's purpose, confirming that the labels address the
+    transitions we load, is met beyond doubt: one in 1,000 against hundreds under any other
+    version.
+  - A guess, not checked: a uniformly drawn start would cross a boundary about half the
+    time, so PT's sampler did respect demo boundaries. One crossing per dataset looks like a
+    one-step overrun, a sampler that allowed starts up to T − 100 while the loader keeps
+    T − 1 steps. A small box re-run printing each crossing segment's overrun would settle
+    it.
+- **`_q100` is the segment length.** PT's README gives `--query_len {100|50}` for robosuite,
+  and Lift's 1,000 segments are consistent at length 100.
+
+**(2) Robomimic terminals (v0.1, all three tasks, 300 demos each):**
+- `dones` = 1 at about 5 steps per demo (1,512 / 1,508 / 1,511 in all), and **every done
+  falls on a reward-1 step**. No demo has a single done at its last step only.
+- **All 300 demos end in success,** with reward 1 on the last step.
+- **PT's loader drops each demo's last step, but KEEPS about 4 dones per demo** (1,212 /
+  1,208 / 1,211). So PT's robomimic IQL runs DID have terminals, and they coincide with
+  success. §14.185 worried they might have had none; they did not.
+- `env_args` records `"ignore_done": true`.
+- **Under §14.185 step 1's rule, the terminals mark task success, so they are task labels**
+  (as on AntMaze). IQL's targets are cleared of them, and only the without-terminals arm
+  runs. The task reward is the sparse 0/1 success reward.
+- For the robomimic loader (a step 1 prerequisite): PT's observation keys are `object`, the
+  `robot0_joint_pos` / `_cos` / `_sin` / `_vel` keys, `robot0_eef_pos`, `robot0_eef_quat`,
+  `robot0_gripper_qpos` and `robot0_gripper_qvel`. Its flattening is as above.
+
+**Where step 0 leaves the candidates** (step 2's headroom criterion waits for step 1):
+- eligible so far: hopper, walker2d, Lift;
+- Can and Square hang on the author's (a)/(b) call.
+
+**The sweep check of 2026-12-05 was abandoned.** I read its outputs before it finished
+(a full check takes about 1.5 h), then re-ran readouts on top of it. All its processes are
+stopped. The author asks for a fresh check.
