@@ -31937,3 +31937,12 @@ section is unchanged.**
 CPU only, W&B offline, nothing logged to the project, about minutes. It checks training,
 evaluation and logging end to end, and can run now beside the lanes:
 `cd ~/iqlpref && WANDB_MODE=offline ~/anaconda3/envs/pt_robo/bin/python algorithms/offline/iql_eval.py --config_path configs/offline/iql/robomimic/lift_mh.yaml --max_timesteps 10000 --eval_freq 5000 --n_episodes 10 --device cpu --seed 0 --group addsel-smoke`
+
+**CONFIRMED (author, 2026-12-05): all four as written, before any step-1 run:**
+1. the locomotion mean-constant is the mean of the RESCALED task reward
+   (`MEAN_TASK_SCALE = 1`);
+2. 50 robomimic evaluation rollouts;
+3. no robomimic state normalization;
+4. evaluation every 5,000 steps.
+Step 1 is fixed as written. It launches after the replication, on the author's go-ahead, with
+`queues/addsel_launch.sh`, once the smoke run has passed.
