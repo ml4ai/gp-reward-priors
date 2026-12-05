@@ -32002,3 +32002,12 @@ first crash is at 21:01:44; every run created before that runs or finished norma
 - A change to `iql_eval.py` lands in the replication's runs at the next `git pull`. So any
   such change is checked by parsing (`ast`: decorators, signatures) before it is pushed, not
   only by module self-tests.
+
+**DECISION (author, 2026-12-05): launch EJ now, as a 10th lane.** Box commands, in `pt`:
+1. `git pull --recurse-submodules`, then confirm the fix:
+   `grep -B1 "^def train" algorithms/offline/iql_eval.py` must show `@pyrallis.wrap()`.
+2. `DRY_RUN=1 ./stage4_queue.sh "1 2 3 4 5" 1 $(grep -v '^#' queues/repl_EJ.txt)`
+3. `nohup ./stage4_queue.sh "1 2 3 4 5" 1 $(grep -v '^#' queues/repl_EJ.txt) > stage4_queue_EJ.log 2>&1 &`
+- The C-lite waiter watches EA–EI only, so EJ's end does not start C-lite.
+- At the next checks, watch the speed rule (about 50 runs for about 36 h).
+- Readouts skip the superseded sweeps, so each re-run is its cell's only sweep.
