@@ -31363,14 +31363,18 @@ D4RL datasets and the robomimic hdf5 files. No IQL, no learned reward, no GPU.
 **Box commands** (from `~/iqlpref`; the downloads are the author's):
 1. `git pull --recurse-submodules`
 2. PT's repo (labels and loader):
-   `git clone https://github.com/csmile-1006/PreferenceTransformer.git /media/mule/scratch/loren/PreferenceTransformer`
+   `git clone https://github.com/csmile-1006/PreferenceTransformer.git ~/PreferenceTransformer`
 3. The robomimic mh low_dim files, with robomimic's own downloader (it lays out
    `<dir>/<task>/mh/low_dim*.hdf5`):
-   `python -m robomimic.scripts.download_datasets --download_dir /media/mule/scratch/loren/robomimic --tasks lift can square --dataset_types mh --hdf5_types low_dim`
+   `python -m robomimic.scripts.download_datasets --download_dir ~/robomimic --tasks lift can square --dataset_types mh --hdf5_types low_dim`
    - This fetches the version of the installed robomimic. If no file aligns, fetch the
      other version (v0.1 or v1.5) into the same tree. The script checks every file it
      finds.
 4. The D4RL locomotion datasets download themselves on first `get_dataset()`.
-5. `python results/addsel_step0.py --pt-dir /media/mule/scratch/loren/PreferenceTransformer --robomimic-root /media/mule/scratch/loren/robomimic`
+5. `python results/addsel_step0.py --pt-dir ~/PreferenceTransformer --robomimic-root ~/robomimic`
    - It prints the report and writes `exp/addsel_step0/step0.json`. Paste the printout,
      or copy the JSON over, and the reading goes in its own section.
+- **Paths corrected (author, 2026-12-05):** repositories and these inputs go in the
+  author's home directory on the box (`~` = `/home/champlin`), not on the storage drive.
+  The storage drive holds the W&B backup only. The commands above now use
+  `~/PreferenceTransformer` and `~/robomimic`.
