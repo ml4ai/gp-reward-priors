@@ -31536,3 +31536,81 @@ environment as step 0):
 `python results/addsel_step0.py --amend188 --pt-dir ~/PreferenceTransformer --robomimic-root ~/robomimic`
 - It writes `exp/addsel_step0/step0_188.json`. Paste the printout, or copy the JSON over,
   and the reading, with the (a)/(b) evidence for Can and Square, goes in its own section.
+
+### 14.190 §14.188's CONTENT CHECK READ (author ran `addsel_step0.py --amend188` on the box, 2026-12-05): walker2d, Lift, Can and Square CONFIRMED; hopper NOT confirmed (AUTHOR TO DECIDE); the off-by-one guess is refuted
+
+Box `pt` environment. `exp/addsel_step0/step0_188.json` is copied to the analysis Mac; I
+checked every number below against it. No IQL, no learned reward. Label convention from
+PT's code: 0 = first segment preferred (§14.189). Ties are dropped; no pair was unorderable
+under the registered rules.
+
+**Agreement of the rule with the human labels**, by loading (★ = PT's loading, §14.187):
+
+| candidate | ★ PT's loading | alternatives | verdict |
+|---|---|---|---|
+| walker2d (reward sum) | **0.775** (297/383, p 1e-28) | get_dataset 0.676 | **CONFIRMED** |
+| hopper (reward sum) | **0.566** (175/309, p 0.011) | get_dataset **0.625** (193/309) | **NOT confirmed** |
+| Lift (object's net move) | **0.605** (185/306, p 1.5e-4) | 0.569 / 0.484 / 0.441 | **CONFIRMED** |
+| Can (object's net move) | **0.834** (287/344, p 2e-38) | 0.576 / 0.506 / 0.477 | **CONFIRMED** |
+| Square (object's net move) | **0.672** (272/405, p 2e-12) | 0.469 / 0.462 / 0.489 | **CONFIRMED** |
+
+- **The success-reward sum (descriptive) leaves most robomimic pairs unordered** (254–392
+  of them), as §14.188 expected. Under PT's loading it agrees 0.85 (44/52, Lift), 0.76
+  (13/17, Can) and 0.62 (8/13, Square).
+- **The position reading of `object` dims 0–2 holds:** they move more than 1 cm in 100% of
+  demos in all three tasks.
+
+**Can and Square (§14.187's open (a)/(b)):** each was run with its one straddling pair
+excluded (n − 1). Their contrast is the clearest of all five: 0.834 and 0.672 under PT's
+flattening, against 0.46–0.58 for every other. §14.188 says "a clear contrast supports (b)".
+**The author still decides, before step 1.**
+
+**The crossing detail refutes my off-by-one guess (§14.187).** The straddling segment does
+NOT overrun by one step:
+- Can, pair 449 (segment 2), `demo_77`: starts at offset 440 of 441 kept steps, so on the
+  demo's LAST kept step, and runs 99 steps into the next demo.
+- Square, pair 397 (segment 1), `demo_89`: starts at offset 524 of 525, also the last kept
+  step, overrunning by 99.
+- So each is a segment that starts on a demo's final transition. A sampler with an
+  end-of-demo check that is off by one in the start (not the length) would produce this, but
+  that is unverified, and the cause is not known.
+- Whatever the cause, PT trained on these two pairs as its loader built them: in PT's array
+  the segment spans the end of one demo and the next demo's first 99 steps. They are 1 pair
+  in 500 per dataset.
+
+**Hopper is NOT confirmed by the registered rule.** PT's loading agrees above chance
+(0.566, p 0.011 < 0.025), but `get_dataset()` agrees more (0.625). Recorded as the rule
+gives it; the author decides. Two facts bear on it (descriptive, not a re-reading):
+- **The structural check (§14.187) points the other way, and strongly.** Under
+  `qlearning_dataset`, 0 + 0 of 1,000 segments cross an episode boundary; under
+  `get_dataset()`, 219 + 211 do. hopper-medium-replay has 2,041 episodes (1,639 terminals,
+  402 timeouts) of about 200 steps, so a 100-step window placed without regard to episodes
+  would cross often. Zero crossings means the starts were drawn on `qlearning_dataset`'s
+  episodes.
+- **The alternative here is a shift, not a scramble.** `get_dataset()` differs from
+  `qlearning_dataset` only by the 402 timeout rows: an index k lands about k/1,000 rows away,
+  from about 13 rows at the earliest start to about 400 at the latest.
+  - Medium-replay is a training-time-ordered replay buffer, so reward rises along the
+    array. A shifted window keeps its segment's place in that trend, and with it much of the
+    reward-sum ordering.
+  - The same holds elsewhere: walker2d's `get_dataset()` agrees 0.676, and robomimic's file
+    order with all steps kept (a shift growing by one step per demo) agrees 0.57–0.58. All
+    are far above the about 50% §14.188 assumed for misaligned loadings, and the scrambled
+    robomimic orders do sit at about 50% (0.44–0.51).
+  - So for locomotion, §14.188's contrast is against an alternative that is not
+    content-free, and it has little power. For hopper, whose overall human-vs-reward
+    agreement is the lowest (0.57–0.63), it comes out reversed.
+- **The author's options (§14.188: report, and do not change the loading or labels):**
+  - **keep hopper as aligned under `qlearning_dataset`,** on the structural evidence, with
+    the reversed content contrast disclosed (my recommendation);
+  - drop hopper (walker2d is then the only locomotion candidate);
+  - run a content-free control first, such as the labels against a far-shifted or
+    demo-permuted loading. This is not in §14.188, so adding it would be the author's
+    amendment.
+
+**Where the candidates stand after step 0 (§14.185, §14.187, §14.188):**
+- ties pass for all five;
+- walker2d and Lift are aligned on both checks;
+- Can and Square are confirmed on content, pending the author's (a)/(b) call;
+- hopper is aligned structurally but not confirmed on content, pending the author's call.
+Step 1's IQL headroom runs wait for the replication and the author's go-ahead.
