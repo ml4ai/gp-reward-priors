@@ -31614,3 +31614,31 @@ gives it; the author decides. Two facts bear on it (descriptive, not a re-readin
 - Can and Square are confirmed on content, pending the author's (a)/(b) call;
 - hopper is aligned structurally but not confirmed on content, pending the author's call.
 Step 1's IQL headroom runs wait for the replication and the author's go-ahead.
+
+### 14.191 DECISION (author, 2026-12-05): all five candidates stay — Can and Square under (b), hopper on the structural evidence — before step 1
+
+The author's answer to §14.187's (a)/(b) and §14.190's hopper call: **keep all five.**
+- **Can and Square: (b).**
+  - The dataset version is identified: PT's flattening, file order with each demo's last
+    step dropped.
+  - Each one's single straddling pair stays exactly as PT's own pipeline built it: Can
+    pair 449 and Square pair 397, each starting on its demo's last kept step and running 99
+    steps into the next demo.
+  - No label is repaired, and the pair is not dropped from any later use.
+  - Disclosed. Content check: 0.834 and 0.672 under PT's loading, against at most 0.58
+    elsewhere (§14.190).
+- **hopper: kept, aligned under `qlearning_dataset`, on the structural evidence.** 0 of
+  1,000 segments cross an episode boundary there, against 430 under `get_dataset()`
+  (§14.187).
+  - The reversed content contrast is disclosed: 0.566 under PT's loading against 0.625 under
+    the shifted `get_dataset()` (§14.190).
+  - No scrambled-loading control is added, and §14.188 is not amended.
+- **Every loader built for step 1 (and later for Study 2) uses these loadings:**
+  - locomotion labels index `d4rl.qlearning_dataset`'s arrays;
+  - robomimic labels index PT's flattening (`list(f['data'].keys())`, then `range(T − 1)`),
+    with v0.1 mh low_dim, PT's observation keys (§14.187), and terminals cleared (they mark
+    success).
+- **Step 1** (75 IQL runs on the reference rewards; seeds 201–205) waits for the replication
+  to finish and the author's go-ahead. Its prerequisite, the robomimic loader and robosuite
+  evaluation env (horizon 500, 50 rollouts), can be built before then.
+- **Step 2's rule then picks from all five**, by its headroom gap (§14.185).
