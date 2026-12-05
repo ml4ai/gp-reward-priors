@@ -31768,3 +31768,14 @@ any lane runs (§14.192).
   labels' alignment.
 - **Recommended: (A).** It touches nothing running, keeps v0.1 and its alignment, and the
   probe decides quickly whether it works.
+
+**DECISION (author, 2026-12-05): (A), a clone of `pt` for robomimic.** The box commands use
+the clone's own interpreter and pip by full path, so nothing can land in `pt`:
+1. `conda create -y -n pt_robo --clone pt` (reads `pt`, writes `~/anaconda3/envs/pt_robo`)
+2. `~/anaconda3/envs/pt_robo/bin/pip install --no-deps robosuite==1.2.0`
+3. `~/anaconda3/envs/pt_robo/bin/python -c "import robosuite; print(robosuite.__version__)"`
+   - If the import names a missing module (robosuite 1.2 uses `numba`, `scipy`, `Pillow`),
+     install that one module the same way, into `pt_robo` only. Report what was added.
+4. `cd ~/iqlpref && ~/anaconda3/envs/pt_robo/bin/python results/robomimic_probe.py --root ~/robomimic`
+- The probe's demo replay (3) decides whether robosuite 1.2.0 in `pt_robo` reproduces the v0.1
+  data. Step 1's robomimic runs use `pt_robo` only if it does.
