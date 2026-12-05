@@ -31779,3 +31779,45 @@ the clone's own interpreter and pip by full path, so nothing can land in `pt`:
 4. `cd ~/iqlpref && ~/anaconda3/envs/pt_robo/bin/python results/robomimic_probe.py --root ~/robomimic`
 - The probe's demo replay (3) decides whether robosuite 1.2.0 in `pt_robo` reproduces the v0.1
   data. Step 1's robomimic runs use `pt_robo` only if it does.
+
+### 14.194 The robomimic probe in `pt_robo` (author, 2026-12-05): robosuite 1.2.0 imports; replay failed on two compatibility gaps, now fixed; re-run the probe
+
+**`pt_robo` set up as §14.193 (A):**
+- the clone of `pt`, plus `robosuite==1.2.0` (`--no-deps`), plus `numba`;
+- pip warned that robosuite 1.2.0 pins `mujoco-py==2.0.2.9` while the clone has 2.1.2.14.
+  This is expected and kept on purpose: 2.0.2.9 needs the old MuJoCo 2.0 binaries and would
+  not build on Python 3.12;
+- the probe's report: robosuite 1.2.0, mujoco_py 2.1.2.14 (mujoco 3.3.6 also present, unused
+  by robosuite 1.2);
+- `exp/robomimic_probe/probe.json` is copied over and checked.
+
+**The loader again: identical to §14.193** (30,827 / 62,456 / 80,431 transitions, obs 49 /
+53 / 53).
+
+**Replay FAILED before it started, on two compatibility gaps (not data problems):**
+1. **Lift and Square: `KeyError: 'robot0_joint_pos'`.** robosuite ≥ 1.2 computes joint
+   positions and eef velocities but leaves them inactive. robomimic's own `EnvRobosuite`
+   switches on every observable whose name contains "joint_pos" or "eef_vel", which is how
+   they are in the data. My env did not.
+2. **Can: `AttributeError: module 'collections' has no attribute 'Iterable'`.** robosuite 1.2
+   uses `collections.Iterable`, which Python 3.10 moved to `collections.abc`.
+
+**Fixed in `robomimic_env.py`:**
+- `activate_robomimic_observables(env)` does exactly robomimic's activation. It runs when the
+  env is built and again after every reset, since a hard reset may rebuild the observables,
+  and the observation is then re-read (`_get_observations(force_update=True)`). The probe
+  also activates after loading each demo's model.
+- `compat_for_robosuite_1_2()`, before robosuite is imported, restores the removed names as
+  aliases, only where missing: `collections.Iterable` and the other `collections.abc` names,
+  and numpy's `np.float` / `np.int` / `np.bool` / `np.object` / `np.complex`, which numpy
+  1.24 removed and robosuite 1.2 may also use. It only adds names and changes nothing that
+  exists.
+- Self-test extended:
+  - the stand-in robosuite env now hides joint_pos and eef_vel until activated, as 1.2
+    does;
+  - the env activates exactly the four robomimic names;
+  - without activation the KeyError reproduces;
+  - the aliases resolve.
+
+**Next:** `git pull`, then the same probe in `pt_robo`. If another 2020-vs-2025 gap appears,
+it is reported and fixed the same way, before any robomimic IQL run.
