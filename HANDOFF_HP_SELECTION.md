@@ -31457,3 +31457,38 @@ tie counts below are trusted.
 **The sweep check of 2026-12-05 was abandoned.** I read its outputs before it finished
 (a full check takes about 1.5 h), then re-ran readouts on top of it. All its processes are
 stopped. The author asks for a fresh check.
+
+### 14.188 §14.185 AMENDED (author, 2026-12-05): a third alignment check — the labels' agreement with a known rule, against misaligned loadings — before step 1
+
+**What is added.** §14.185 step 0.3 checks alignment structurally: index ranges, and
+segments that cross episode or demo boundaries (read in §14.187). This adds a check on
+content. Correctly aligned human labels should agree with a simple, parameter-free rule
+well above chance. Misaligned labels describe other segments, so their agreement should
+fall to about 50%. On AntMaze the human labels agree with path length at 0.88. Step 0's
+results (§14.187) are unchanged; this only adds a measurement before step 1.
+
+**The rule per domain** (ties excluded; a pair the rule cannot order is dropped and
+counted):
+- **Locomotion (hopper, walker2d medium-replay):** prefer the segment with the larger
+  task-reward sum. That is PT's scripted teacher.
+- **Robomimic (Lift, Can, Square mh):** prefer the segment in which the target object moves
+  farther (its position change over the segment, from the `object` observation key). That
+  is PT's own tie-break instruction ("how far the target object moved"). The sparse success
+  reward is zero on most segments, so it would leave most pairs unordered. Report its
+  agreement as a second, descriptive number.
+
+**The contrast** (this is what decides it, not an absolute level, since PT reports that
+human and scripted labels disagree often):
+- Compute the rule's agreement with the human labels under the loading §14.187 found
+  aligned (PT's flattening), and under each alternative loading step 0 already tried
+  (`get_dataset()` for locomotion, the other three flattenings for robomimic).
+- **Alignment is confirmed** if agreement under PT's loading exceeds 50% by a one-sided
+  binomial test at 0.025 AND exceeds every alternative loading's agreement.
+- Otherwise, report it and the author decides. Do not change the loading or the labels.
+
+**For Can and Square** (the open (a)/(b) decision in §14.187): run this check on them too,
+with their single straddling pair excluded from the agreement count and the exclusion
+reported. A clear contrast supports (b). The author still decides, before step 1.
+
+**Output:** add to `addsel_step0.py` (or a small companion script). Report the agreement,
+n, and p per candidate and loading in a sweep-check section. No IQL, no learned reward.
