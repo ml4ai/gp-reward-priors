@@ -31492,3 +31492,47 @@ reported. A clear contrast supports (b). The author still decides, before step 1
 
 **Output:** add to `addsel_step0.py` (or a small companion script). Report the agreement,
 n, and p per candidate and loading in a sweep-check section. No IQL, no learned reward.
+
+### 14.189 §14.188's content check and §14.187's crossing detail BUILT (author's go-ahead, 2026-12-05): `addsel_step0.py --amend188`, for the box
+
+**What it measures.** No IQL, no learned reward.
+- **§14.188's content check**, per candidate and per loading: a parameter-free rule's
+  agreement with the human labels.
+  - Locomotion: the larger task-reward sum (PT's scripted teacher), under
+    `qlearning_dataset` (PT's loading, §14.187) and `get_dataset()`.
+  - Robomimic: the farther net move of the target object, ‖p_last − p_first‖ over the
+    segment. p is dims 0–2 of `object`, which robosuite orders as the object's position first:
+    `cube_pos`, `Can_pos`, `SquareNut_pos`. This runs under all four flattenings, PT's being
+    file order with the last step dropped. The success-reward sum is reported beside it
+    (descriptive).
+  - **A sanity line backs the position reading:** the share of demos in which dims 0–2 move
+    more than 1 cm. Every demo succeeds, so this should be about 100%.
+  - Ties and unorderable pairs (equal scores) are dropped and counted. **Verdict:**
+    CONFIRMED if PT's loading beats 50% (exact one-sided binomial, p < 0.025) AND every
+    alternative loading. Otherwise "NOT confirmed, the author decides", and nothing is
+    changed.
+- **The label convention is read from PT's code, not assumed.**
+  `load_queries_with_indices` maps saved label 0 → [1, 0] (the FIRST segment, from
+  `indices_num*`, preferred), 1 → [0, 1], −1 → [0.5, 0.5]. Its scripted teacher gives 0 when
+  the first segment's reward sum is larger. Read from `JaxPref/reward_transform.py` on PT's
+  `main` branch.
+- **Can and Square:** their straddling pair (any pair with a segment crossing a demo boundary
+  under PT's flattening) is excluded from every loading's count, and the exclusion is
+  reported (§14.188).
+- **The crossing detail (§14.187's off-by-one question):** each segment crossing a demo
+  boundary under PT's flattening is listed with its demo, its offset in the demo, the demo's
+  kept length (T − 1) and its overrun. An overrun of exactly 1 would show PT's sampler allowed
+  starts up to T − 100 while its loader keeps T − 1 steps.
+
+**Checked here:** `--selftest`, extended. It covers the binomial tail and the agreement
+count (a flipped convention gives 0 agreements), plus a synthetic run:
+- the right locomotion loading is CONFIRMED and beats a shifted one;
+- Lift is CONFIRMED at 100% under file order with the last step dropped;
+- the single planted overrun is reported as 1 step in the right demo, and excluded;
+- a loading beaten by an alternative is "NOT confirmed".
+
+**Box command** (from `~/iqlpref`, after `git pull --recurse-submodules`; in the same `pt`
+environment as step 0):
+`python results/addsel_step0.py --amend188 --pt-dir ~/PreferenceTransformer --robomimic-root ~/robomimic`
+- It writes `exp/addsel_step0/step0_188.json`. Paste the printout, or copy the JSON over,
+  and the reading, with the (a)/(b) evidence for Can and Square, goes in its own section.
