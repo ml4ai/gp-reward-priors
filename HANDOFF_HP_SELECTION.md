@@ -31710,3 +31710,13 @@ upgrade torch or numpy under them.
   guarded, and so is the gym registration inside it. Any robomimic failure becomes a warning,
   and only a robomimic env id raises. **D4RL (AntMaze) runs cannot be broken by it,** and
   their dataset path is the same `d4rl.qlearning_dataset(env)` call as before.
+- **Correction (author, 2026-12-05): the box has ONE conda environment, `pt`, and the lanes
+  (the replication, the C-lite waiter) run in it.** My "probe in `pt`, not the lanes'
+  environment" rested on a wrong assumption.
+  - The probe was run in `pt`. That is harmless: it installs nothing, reads the data, imports
+    robosuite only if present, and replays on the CPU.
+  - **The rule that stands: install nothing into `pt` while any lane runs** (robosuite or
+    anything else), since pip could change torch or numpy under the running IQL.
+  - If the probe shows robosuite missing, or not replaying v0.1, the options are for the
+    author: a separate conda environment for robomimic (created, not cloned over `pt`, and
+    never touching it), or installing into `pt` only once the box is idle.
