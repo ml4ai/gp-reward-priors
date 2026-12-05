@@ -31197,3 +31197,117 @@ readout are unchanged.
 **C-lite:** the waiter is watching EA–EI.
 
 **Latest files:** unchanged.
+
+### 14.185 REGISTERED (author, 2026-12-05): choosing Study 2's two added datasets (and Study 3's one) by reference rewards only, fixed before any of its runs; plus three measurements that need no IQL
+
+**Why (advisor feedback on the proposal, 2026-12-05).** The advisor asked for more datasets. Decisions:
+- Study 1 stays on the four AntMaze datasets.
+- Study 2 adds TWO datasets from the PT work's other human-labeled domains, and Study 3
+  adds ONE of those two.
+- Each domain is tested as a separate block.
+- Each added domain's reward shift and terminal handling must fit what its terminals encode.
+
+This section fixes how the two are chosen. The rule uses only reference rewards (no learned
+reward), so it cannot favour any reward-model family, the BNN included. The proposal's
+comment briefs hold the reasoning (ml4ai/Research `6d7717c`,
+`loren/proposal/sections/04-data-and-methods.tex`, the Data brief).
+
+**Candidates.** Only datasets with 500 human labels can carry a sparsity ladder (with 100,
+the 70% training pool is under 70 pairs before ties). Label counts are from PT's
+`human_label/` directory names, checked 2026-12-05. The five candidates:
+- `hopper-medium-replay-v2` (500 labels; D4RL)
+- `walker2d-medium-replay-v2` (500; D4RL)
+- `Lift_mh`, `Can_mh`, `Square_mh` (500 each; robomimic `low_dim.hdf5`; the PT repo names
+  them with a `_q100` suffix whose meaning is unstated, so find out what it means)
+
+Not candidates (100 labels): medium-expert, ph, pen, hammer.
+
+**Step 0: measurements (no IQL, no GPU contention; may run now).** Report each in a
+sweep-check section.
+1. **Tie rates and tie-free pool sizes.** For each candidate, the tie fraction in its
+   labels and the tie-free training pool under our 70/15/15 split at a fixed seed. AntMaze
+   had 27–64% ties and pools of 254–514. If a candidate's tie-free pool is under 128, its
+   sparsity ladder would have to start lower. Report it, but do not change any ladder here.
+2. **Robomimic terminals.** For each robomimic candidate, in the exact dataset version PT's
+   labels index into:
+   - where `dones` = 1 in each demo, and whether that step is the demo's last;
+   - whether that step's `rewards` is the success reward;
+   - whether every demo ends in success.
+
+   Also check PT's loader (`qlearning_robosuite_dataset` loops `range(traj_len - 1)`). Does
+   it drop each demo's final transition, and with it the only `dones` = 1? If so, PT's
+   robomimic runs had no terminals at all. Report both what the data hold and what PT's
+   pipeline passed to IQL.
+3. **Label alignment.** Confirm PT's label indices address the same transitions in the
+   dataset version we load:
+   - D4RL v2 for locomotion;
+   - for robomimic, whichever of the v0.1 (mujoco-py, CoRL 2021) or regenerated v1.5 files
+     PT used.
+
+   Check that the segment index ranges fit the dataset length and that segment starts fall
+   inside demos with room for the segment length. If a candidate cannot be aligned, it
+   leaves the candidate list. Do not repair the labels.
+
+**Step 1: the reference-reward runs (after the replication finishes; author's go-ahead
+before launching).**
+- **Rewards (references only):**
+  - the task reward;
+  - zero;
+  - a mean-constant reward equal to the task reward's mean over the offline dataset.
+- **Terminal handling, fixed now from what the terminals encode:**
+  - **Locomotion:** terminals are falls, a real environment termination, so they are KEPT.
+    - The task reward is used the way IQL's locomotion runs use it, rescaled by
+      1000/(max return − min return) over the dataset's trajectories, with no reward shift.
+    - With the terminals kept, the zero reward reduces IQL to behaviour cloning.
+    - The positive mean-constant reward tests the survival instinct (Li et al. 2023): a
+      constant reward plus fall terminals rewards staying alive whatever its shape.
+  - **Robomimic:** this follows step 0's finding.
+    - If the terminals mark task success, they are task labels, as on AntMaze, so clear
+      them from IQL's targets. Run the without-terminals arm only (the protocol Study 2
+      would use).
+    - If there are no terminals, run the dataset as it is.
+    - The task reward is the sparse 0/1 success reward, unnormalized.
+- **IQL:** the repository's IQL defaults per domain. For locomotion,
+  `configs/offline/iql/hopper` and `walker2d` (medium-replay). For robomimic, PT's
+  robosuite setting (it used `configs/adroit_config.py`). Record the config in each run.
+- **Seeds:** 201–205, five seeds. This range is reserved for this selection and never
+  reused by Study 2 or 3.
+- **Score:** mean of the last ten evaluations.
+  - Locomotion: D4RL normalized score.
+  - Robomimic: success rate ×100, over 50 rollouts per evaluation (PT's count).
+- **Count:** 5 datasets × 3 rewards × 5 seeds = **75 IQL runs**.
+- **Robomimic setup is a prerequisite.** The repository has no robomimic loader or
+  robosuite evaluation env. Build both, matching PT's dataset version and horizon (500),
+  and test them on the task reward first.
+
+**Step 2: the selection rule (applied exactly as written once all 75 runs are complete).**
+For each candidate d, define the **headroom gap** as mean over seeds of [task − max(zero,
+mean-constant)], with an exact 95% bootstrap interval over the five seeds.
+
+Five seeds cannot reach p < 0.025 in a one-sided exact Wilcoxon test (minimum 1/32), so the
+rule is descriptive with a fixed margin, not a test.
+1. **Eligible** if:
+   - its labels align (step 0.3);
+   - its tie-free training pool is at least 64 pairs (step 0.1);
+   - its headroom gap is at least 10 points, the margin Study 1 uses for "close".
+2. **First dataset:** the eligible locomotion candidate with the larger headroom gap.
+3. **Second dataset:** the eligible robomimic candidate with the largest headroom gap, for
+   breadth. If none is eligible, use the other locomotion candidate if it is eligible.
+4. **If fewer than two candidates are eligible:** report it and stop. The author decides.
+   Do not relax any criterion.
+5. **Study 3's dataset:** of the two chosen, the one with more online headroom (100 minus
+   its task-reward score). Ties go to the locomotion dataset. This stays conditional on the
+   dataset later passing Study 2's screen and on a simulated evaluator validated against
+   its human labels.
+
+**What this does NOT do:**
+- No learned reward is trained or read on these datasets here.
+- Study 2's screen (manipulation check, condition (a), trivial-reward floor, on MR, PT and
+  NMR only) and its seeds come later, in their own section, fixed before their runs.
+- The offset rule for fall terminals in Study 2 is not fixed here either. One candidate is
+  an offset-invariant fall value c/(1 − γ), with c the reward's dataset mean. It is to be
+  decided before the screen.
+
+**Output:** `results/addsel_readout.py` (or similar) prints the per-dataset
+means ± sd, the gaps with intervals, the eligibility table and the selection, saved as
+`results/addsel_readout_latest.txt`. Report the reading in its own section.
