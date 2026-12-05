@@ -31946,3 +31946,59 @@ evaluation and logging end to end, and can run now beside the lanes:
 4. evaluation every 5,000 steps.
 Step 1 is fixed as written. It launches after the replication, on the author's go-ahead, with
 `queues/addsel_launch.sh`, once the smoke run has passed.
+
+### 14.197 INCIDENT (2026-12-05): my `iql_eval.py` edit broke every new IQL run; fixed; 3 replication cells damaged, superseded, a repair lane prepared
+
+**What happened.** In 899c540 (§14.192) I inserted `_base_dataset` directly above
+`train()`, between `train` and its `@pyrallis.wrap()` decorator. The decorator then wrapped
+`_base_dataset`, and `train()` was called with no config: "TypeError: train() missing 1
+required positional argument: 'config'".
+- Every IQL process started from that code failed at once. That covers the replication's
+  new runs after the box pulled it (about 21:00 UTC), and the step 1 smoke run that surfaced
+  it.
+- The robomimic self-tests could not catch it: they exercise `robomimic_env`, not
+  `iql_eval.py`'s entry point, which cannot run on the analysis Mac (no d4rl).
+- **The guard I added in §14.192 protected the import, not this.** I had said D4RL runs
+  "cannot be broken by it", and that was wrong.
+
+**FIXED in e3adaa1:** `@pyrallis.wrap()` is back on `train()`. The decorator set (only
+`train`, `eval_actor`, `_private_tempdir`) is identical to before 899c540, checked with
+`ast`. **The box must `git pull` at once.**
+
+**Damage (W&B, read 21:40 UTC; states only):** 75 IQL runs were created since 12:00. The
+first crash is at 21:01:44; every run created before that runs or finished normally.
+**13 runs crashed, all at start, in 3 replication cells**, each with its first wave (seeds
+101–105) finished:
+
+| cell | sweep | crashed seeds |
+|---|---|---|
+| `std_r64_antmaze_large_play_nmr` | `7eth593e` | 106–110 |
+| `cand_r64_antmaze_large_play_nmr` | `2r9rsz8l` | 106–110 |
+| `cand_r64_antmaze_large_play_ens_mean` | `l3h44za3` | 108–110 (106–107 still running) |
+
+- No newer replication sweep had been created by then. If a lane moves on before the pull,
+  its next cell's runs crash too. **The next sweep check lists every sweep with a
+  crashed run since 21:00 UTC**, and each one gets the same repair.
+
+**The repair (§14.73's rule, the author's from 2026-10-31):**
+- **The three sweeps are SUPERSEDED** in `results/superseded_sweeps.json` (16 entries;
+  `phase2_sweeps.py --selftest` passes). `iql_sweeps` skips them, so `repl_readout.py` reads
+  these cells as not run until their re-runs exist.
+  - `lane_progress.py` does NOT consult the file, so it still counts them; note this when
+    reading it.
+- **Each cell is re-run whole,** as a fresh sweep of the same unchanged file, in a repair
+  lane: **`queues/repl_EJ.txt`**, on GPUs "1 2 3 4 5", 3 cells, about 36 h (`DRY_RUN=1`
+  passes).
+- **When to launch EJ is the author's call:**
+  - **now, as a 10th lane** (§14.73 ran two repair lanes beside the others). The box then
+    holds about 50 runs, which may dip below the 157.5k floor for about 36 h;
+  - or **after the first replication lane frees,** behind C-lite.
+- `l3h44za3`'s two running seeds are wasted either way, since the cell is re-run whole.
+  Cancelling that sweep frees its lane sooner (optional; `wandb sweep --cancel` kills its
+  runs).
+
+**Lessons recorded:**
+- An edit inserted above a function must be checked against that function's decorators.
+- A change to `iql_eval.py` lands in the replication's runs at the next `git pull`. So any
+  such change is checked by parsing (`ast`: decorators, signatures) before it is pushed, not
+  only by module self-tests.
