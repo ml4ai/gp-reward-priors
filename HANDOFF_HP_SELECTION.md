@@ -32113,3 +32113,14 @@ uses every core, so it is likely part of the slowdown.
 4. `DRY_RUN=1 ./queues/repl_repair_waiter.sh`, then `./queues/repl_repair_waiter.sh`
 - **The smoke run, capped**, when the author wants it: one GPU, 4 CPU threads:
   `cd ~/iqlpref && WANDB_MODE=offline OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 CUDA_VISIBLE_DEVICES=5 ~/anaconda3/envs/pt_robo/bin/python algorithms/offline/iql_eval.py --config_path configs/offline/iql/robomimic/lift_mh.yaml --max_timesteps 10000 --eval_freq 5000 --n_episodes 10 --seed 0 --group addsel-smoke`
+
+**DONE (author, on the box, 2026-12-06):**
+- EJ stopped: its queue script killed and `709gb4nx` cancelled (`repl_ej_stop.sh`);
+- the repair waiter launched (`repl_repair_waiter.sh`); EK starts on the second of EA–EI to
+  free;
+- the robomimic smoke run restarted.
+- **At the next sweep check, confirm:**
+  - `709gb4nx`'s runs are gone and no new EJ sweep exists;
+  - nine replication lanes run;
+  - the speed is back near the floor;
+  - the smoke run's output, once the author pastes it.
