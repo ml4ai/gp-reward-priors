@@ -32173,3 +32173,17 @@ of 32 cells), controls, leveling, both RQ1 ladders and every companion readout a
 **DONE (author, on the box, 2026-12-06): the repair waiter is stopped.** EK never started.
 The box runs the nine replication lanes and the C-lite waiter, nothing else of
 §14.197–§14.198.
+
+**THE SMOKE RUN PASSED (author, `pt_robo`, capped: one GPU, 4 CPU threads, W&B offline).**
+§14.185's "test on the task reward first", on Lift, 10,000 steps:
+- `[drop_terminals] zeroed 1212 terminals`, and `Dataset size: 30827`. That is the robomimic
+  loader (§14.193) with the terminals cleared (§14.191).
+- IQL trained on `robomimic-lift-mh-v0`. Both evaluations (at 5,000 and 10,000 steps) built
+  the parallel robosuite envs, and W&B (offline) closed cleanly.
+- The fork-in-a-threaded-process warnings are gym's parallel envs, as in every run.
+- **One check is left:** that `mean_score` (the success rate) is in the offline run's
+  `files/wandb-summary.json`. After 10,000 steps a value near 0 is expected; it only has to
+  be present.
+- `wandb/` is gitignored; the offline run stays on the box.
+- **Step 1's robomimic path is verified end to end.** Step 1 launches after the replication,
+  on the author's go-ahead (`queues/addsel_launch.sh`).
