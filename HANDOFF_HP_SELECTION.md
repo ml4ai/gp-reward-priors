@@ -32169,3 +32169,7 @@ of 32 cells), controls, leveling, both RQ1 ladders and every companion readout a
 **The smoke run (capped, restarted by the author):** its output is still to come.
 
 **Latest files:** unchanged.
+
+**DONE (author, on the box, 2026-12-06): the repair waiter is stopped.** EK never started.
+The box runs the nine replication lanes and the C-lite waiter, nothing else of
+§14.197–§14.198.
