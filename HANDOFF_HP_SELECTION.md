@@ -32187,3 +32187,11 @@ The box runs the nine replication lanes and the C-lite waiter, nothing else of
 - `wandb/` is gitignored; the offline run stays on the box.
 - **Step 1's robomimic path is verified end to end.** Step 1 launches after the replication,
   on the author's go-ahead (`queues/addsel_launch.sh`).
+- **Correction:** an OFFLINE wandb run has no `files/wandb-summary.json`. Its history and
+  summary sit in the binary log `<run dir>/run-<id>.wandb` until a sync. **New:
+  `results/wandb_offline_scan.py <run dir>`** reads that log with wandb's own record reader
+  (read-only; nothing is uploaded) and prints the history rows and the summary for
+  `--keys` (default `mean_score`). Tested here on an offline run with the same layout: it
+  recovered both logged rows and the summary.
+  Box command, in `pt_robo` (wandb 0.21.1):
+  `~/anaconda3/envs/pt_robo/bin/python results/wandb_offline_scan.py ~/iqlpref/wandb/offline-run-20261205_181844-cef6c605-0322-440e-a2fd-c010712c50c6`
