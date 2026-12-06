@@ -32124,3 +32124,48 @@ uses every core, so it is likely part of the slowdown.
   - nine replication lanes run;
   - the speed is back near the floor;
   - the smoke run's output, once the author pastes it.
+
+### 14.199 Sweep check 2026-12-06: NO REPLICATION RUN WAS LOST — the two "lost" seeds finished; both sweeps un-superseded; the repair waiter is to be stopped; nine lanes, 169k
+
+**The last of §14.197–§14.198's damage is gone.** Both seed-110 runs, which I called lost
+(`6bgns493` in `7eth593e`, `jrlicmii` in `2r9rsz8l`), are FINISHED:
+- 1M steps, about 20,150 s of runtime, ending 10:15 UTC.
+- They were created at 21:02 and 21:05 but started about 7.5 h later. Runtime counts from
+  `wandb.init`, which follows dataset labelling.
+- **Likely cause (not confirmed):** slow labelling while the first smoke run held every CPU
+  core (torch on the CPU, uncapped, §14.198).
+- Their seeds and configs are those of their cells. They started after the fix was pulled,
+  and the code changes leave the D4RL path unchanged. **The results are valid.**
+- **Net: no replication run was damaged.** The only waste was EJ's cancelled `709gb4nx`
+  (first wave about 15% done) and a few hours at 10 lanes.
+
+**Corrected:**
+- **`7eth593e` (`std_r64_antmaze_large_play_nmr`) and `2r9rsz8l`
+  (`cand_r64_antmaze_large_play_nmr`) UN-SUPERSEDED.** Both cells are complete at 10 / 10, with
+  one sweep each, and readable.
+- `results/superseded_sweeps.json`: 14 entries. Only `709gb4nx` remains from these days, as
+  cancelled. `phase2_sweeps.py --selftest` passes.
+- **The repair waiter must be STOPPED;** EK has nothing to repair. It has not started EK,
+  since no lane has freed. Box command: `pkill -f 'repl_repair_waiter[.]sh --wait'`, then
+  `pgrep -fc 'repl_repair_waiter[.]sh --wait'` should print 0.
+  `queues/repl_EJ.txt` and `queues/repl_EK.txt` stay as records.
+- **NMR's sparsity reading no longer waits on a repair.**
+- **Lesson:** a run with no heartbeat and no logged step can be a run still labelling (here,
+  for hours), not a dead one. Damage is called only once the run's sweep has ended, or when
+  its process is confirmed gone.
+
+**`results/lane_progress.py`:** now skips superseded sweeps (as `iql_sweeps` does) and sweeps
+W&B lists twice. This check's "dup files" were `709gb4nx` (superseded) and one listing
+duplicate of `cand_full_antmaze_medium_play_pt`, whose only sweep is `mvs0yow1`.
+
+**The replication:** 149 of 332 files launched, about 139 complete. r64 is finishing on the
+large mazes; r128 has started (medium_play and medium_diverse). No other sweep has a crashed
+run. `repl_readout.py status` has no audit note.
+
+**Box: 39 IQL runs, median 169k steps/h:** inside the rule, back at nine lanes. EJ's
+`709gb4nx` shows 5 crashed (cancelled) runs and no new EJ sweep. No damage. The registry (32
+of 32 cells), controls, leveling, both RQ1 ladders and every companion readout are unchanged.
+
+**The smoke run (capped, restarted by the author):** its output is still to come.
+
+**Latest files:** unchanged.
