@@ -32019,3 +32019,60 @@ first crash is at 21:01:44; every run created before that runs or finished norma
   - the full list of sweeps with crashed runs since 21:00 UTC, anything beyond the three is
     superseded and repaired the same way;
   - the box's speed against the floor, with 10 lanes.
+
+### 14.198 Sweep check 2026-12-06: CORRECTION to §14.197 — the decorator bug most likely damaged no replication run; only 2 seeds are lost; `l3h44za3` is undamaged; the 10th lane cut the box's throughput (AUTHOR TO DECIDE)
+
+**§14.197's damage table was WRONG.** I read W&B's "crashed" state at 21:40 UTC as failure.
+Run by run (read 2026-12-06 00:56 UTC):
+- **Seeds 106–109 of `7eth593e` and `2r9rsz8l`, and 108–110 of `l3h44za3`,** created
+  21:01–21:07, are RUNNING normally (about 330–370k logged steps, heartbeats current). W&B
+  had marked them "crashed" because a run sends no heartbeat while it labels its dataset
+  before training starts.
+- **Only two runs are truly lost:** seed 110 of `7eth593e` (`6bgns493`, created 21:02:20) and
+  seed 110 of `2r9rsz8l` (`jrlicmii`, created 21:05:09). Each has its heartbeat equal to its
+  creation time and no logged step. Their cause is unknown.
+- **The decorator bug (899c540) most likely reached no replication run.** Runs created
+  21:01–21:07 run fine, so the box did not have the bad code then. It most likely arrived
+  with the pull for the smoke run, and the fix (e3adaa1) was pulled before EJ (21:51). W&B
+  shows no IQL run created between. The smoke run was its only casualty.
+- **The crash scan** (every IQL run created since 2026-12-05 20:30 UTC): no other sweep has a
+  crashed or failed run.
+
+**So, by §14.73's rule (a lost seed means the cell is re-run whole):**
+- `std_r64_antmaze_large_play_nmr` (`7eth593e`) and `cand_r64_antmaze_large_play_nmr`
+  (`2r9rsz8l`) are damaged, so their superseding and re-run stand.
+- **`cand_r64_antmaze_large_play_ens_mean` (`l3h44za3`) is NOT damaged.** All 10 seeds are
+  finished or running, and its superseding was my error. It should be un-superseded, and
+  EJ should not re-run it (EJ's third item). Until the author decides, it stays superseded,
+  so the cell never has two readable sweeps.
+
+**The box: 48 IQL runs, median 128k steps/h, 27% below the baseline and well under the
+157.5k floor.**
+- Runs started since EJ launched go at about 120–130k on the large mazes. Nine lanes on the
+  same mazes ran at about 155k (§14.179).
+- **Total throughput fell:** about 48 × 125k ≈ 6.0M steps/h against 43 × 155k ≈ 6.7M. The
+  10th lane slows every lane by more than it adds.
+- Possible extra load: the robomimic smoke run, if still running. It runs IQL on the CPU,
+  where torch uses every core, which slows every lane's evaluation workers. To be confirmed
+  with the author.
+
+**THE AUTHOR DECIDES (EJ was launched on §14.197's wrong numbers):**
+- **(a) Stop EJ now, and re-run the two damaged cells later as a waiter.**
+  - Stop EJ's queue script, and cancel its running sweep `709gb4nx` (first wave about 15%
+    done).
+  - Un-supersede `l3h44za3`.
+  - Run the two cells behind the replication's second lane to free; C-lite takes the first.
+  - This restores nine lanes and the box's throughput. NMR's sparsity reading then waits on
+    these two r64 large_play cells, until about the replication's end.
+- **(b) Keep EJ but trim it to the two damaged cells.** Stop EJ's queue script, let
+  `709gb4nx` finish, then run only `cand_r64_antmaze_large_play_nmr` after it, as a waiter.
+  Un-supersede `l3h44za3`. That is 10 lanes for about 24 h at the lower throughput, and NMR's
+  reading comes sooner.
+- **Recommended: (a),** on throughput. Both need a small checked script, written once the
+  author picks.
+
+**The replication otherwise:** 135 of 332 files launched, 126 complete (counts include the
+superseded sweeps). Every lane is on r64. The registry (32 of 32 cells), controls, leveling,
+both RQ1 ladders and every companion readout are unchanged. No W&B errors.
+
+**Latest files:** unchanged.
