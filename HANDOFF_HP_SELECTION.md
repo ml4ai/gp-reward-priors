@@ -32076,3 +32076,40 @@ superseded sweeps). Every lane is on r64. The registry (32 of 32 cells), control
 both RQ1 ladders and every companion readout are unchanged. No W&B errors.
 
 **Latest files:** unchanged.
+
+**DECISION (author, 2026-12-06): (a), stop EJ and re-run the two damaged cells later.** Also:
+the robomimic smoke run is STILL RUNNING. It started after the fix, on the CPU, where torch
+uses every core, so it is likely part of the slowdown.
+
+**Built:**
+- **`results/superseded_sweeps.json`:**
+  - `l3h44za3` removed (undamaged, §14.198);
+  - `7eth593e` and `2r9rsz8l` re-reasoned (seed 110 lost each);
+  - `709gb4nx` (EJ's sweep, to be cancelled) added, so it is never a second readable sweep
+    for its cell.
+  - 16 entries; `phase2_sweeps.py --selftest` passes.
+- **`queues/repl_ej_stop.sh`:** stops EJ's queue script (its items 2–3 are dropped) and
+  `wandb sweep --cancel`s `709gb4nx`, which stops its agents and kills its runs.
+  - It checks first that EJ's queue script and its `launch.sh` on GPUs 1–5 each match exactly
+    one process, and changes nothing otherwise.
+  - Patterns were tested against command lines: they do not match ED's sweep on the same cell
+    (GPUs 5 0 1 2 3).
+- **`queues/repl_EK.txt`:** the two damaged cells (std and cand
+  `r64_antmaze_large_play_nmr`), each re-run whole; `DRY_RUN=1` passes. EJ's file stays as a
+  record.
+- **`queues/repl_repair_waiter.sh`:** starts EK on the **second** of EA–EI to free.
+  - It reads C-lite's lane from `clite_waiter.log` ("lane XX has freed") and waits for a
+    different lane to free, so C-lite and EK never share a lane. The load stays at nine
+    lanes.
+  - It checks first that EJ is stopped, the C-lite waiter is in place, no repair waiter or EK
+    log exists, and EK validates.
+- **NMR's sparsity reading** now waits on these two cells, until about the replication's end.
+
+**Box commands (in `pt`, from `~/iqlpref`):**
+1. Stop the smoke run (Ctrl-C in its terminal). It is offline, so nothing is lost. Re-run it
+   later with its threads capped (below) or once the box is idle.
+2. `git pull --recurse-submodules`
+3. `DRY_RUN=1 ./queues/repl_ej_stop.sh`, then `./queues/repl_ej_stop.sh`
+4. `DRY_RUN=1 ./queues/repl_repair_waiter.sh`, then `./queues/repl_repair_waiter.sh`
+- **The smoke run, capped**, when the author wants it: one GPU, 4 CPU threads:
+  `cd ~/iqlpref && WANDB_MODE=offline OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 CUDA_VISIBLE_DEVICES=5 ~/anaconda3/envs/pt_robo/bin/python algorithms/offline/iql_eval.py --config_path configs/offline/iql/robomimic/lift_mh.yaml --max_timesteps 10000 --eval_freq 5000 --n_episodes 10 --seed 0 --group addsel-smoke`
