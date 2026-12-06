@@ -32195,3 +32195,11 @@ The box runs the nine replication lanes and the C-lite waiter, nothing else of
   recovered both logged rows and the summary.
   Box command, in `pt_robo` (wandb 0.21.1):
   `~/anaconda3/envs/pt_robo/bin/python results/wandb_offline_scan.py ~/iqlpref/wandb/offline-run-20261205_181844-cef6c605-0322-440e-a2fd-c010712c50c6`
+- **The last check passed (author ran `wandb_offline_scan.py` on the box):** `mean_score`
+  0.4 at step 5,000 and 1.0 at step 10,000 (summary 1.0).
+  - That is the success rate over 10 episodes, each episode's return being 1 for a success
+    and 0 for a failure (`RobomimicEnv`). The metric is logged as the readout expects;
+    step 1's score is ×100.
+  - **The smoke run is complete: the robomimic path works end to end.**
+  - The values are a plumbing check only. Seed 0, not step 1's seeds 201–205, task reward
+    only, 10,000 steps: they enter no selection and are not read as headroom.
