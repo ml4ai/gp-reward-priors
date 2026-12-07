@@ -32203,3 +32203,35 @@ The box runs the nine replication lanes and the C-lite waiter, nothing else of
   - **The smoke run is complete: the robomimic path works end to end.**
   - The values are a plumbing check only. Seed 0, not step 1's seeds 201–205, task reward
     only, 10,000 steps: they enter no selection and are not read as headroom.
+
+### 14.200 Sweep check 2026-12-07: replication 157/332 — the sparsity block 15 cells from complete; a transient config-audit flag (verified clean); nothing due
+
+**The replication:**
+- **166 of 332 files launched; 157 complete.** No file has a second readable sweep (the
+  duplicate count is clean now that `lane_progress.py` skips superseded sweeps and listing
+  duplicates).
+- **No IQL run has crashed or failed since 2026-12-06 08:00 UTC** (255 runs scanned).
+- **The sparsity block** (172 cells: full data, task, trivial, r16–r128, both protocols)
+  is at about 157 of 172. The nine lanes are on its last r128 cells (the large mazes;
+  medium_diverse's ensemble mean). **About a day left.** Its registered readings follow
+  (`repl_readout.py rq1`; §14.5's reading on the replication; the gate `REGISTERED_READ` is
+  still empty).
+- EJ and EK show complete in `lane_progress.py`: their items are the cells their originals
+  completed. Neither runs.
+
+**`repl_readout.py status`: CONFIG AUDIT FAILED on
+`std_r128_antmaze_medium_diverse_ens_mean` (`m2otf1w4`), seed 109
+`reward_model_path None`. TRANSIENT, verified on W&B:**
+- all 10 runs now carry the expected path (`…antmaze_medium_diverse_mr_r128_eval_<seed>`),
+  `mr_ensemble` true and the full 46 config keys;
+- seeds 109–110 were created at 17:47–17:49 and were still labelling at the check, so their
+  config had not synced yet. This is the same as the earlier just-launched audit flags.
+
+**Box: 43 IQL runs, median 159k steps/h:** inside the rule, with nine lanes mostly on the
+large mazes. No damage. The registry (32 of 32 cells), controls, leveling, both RQ1 ladders
+and every companion readout are unchanged.
+
+**C-lite:** the waiter is watching EA–EI. **Step 1 (§14.196):** ready and verified;
+it waits for the replication.
+
+**Latest files:** unchanged.
