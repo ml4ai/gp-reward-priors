@@ -32289,3 +32289,24 @@ EXCLUDED** (+0.018, p 0.5; 9 of 10 units tie at zero), so three usable variants 
 unchanged.
 
 **Latest files:** `results/repl_rq1_readout_latest.txt` (new). The others are unchanged.
+
+### 14.202 Sweep check 2026-12-09: replication 189/332 — n01 on the large mazes; the box at 155k from the maze mix; nothing due
+
+**The replication:**
+- **198 of 332 files launched; 189 complete.** No duplicate sweep, and no crashed or failed
+  IQL run since 2026-12-06 08:00 (585 runs). `repl_readout.py status` has no audit note.
+- **The noise block** (n01–n045, both protocols, 160 cells): every lane is on n01's large
+  mazes (large_play; large_diverse MR). That is 189 − 172 = 17 of its 160 cells complete,
+  about 8 days left.
+- The noise reading is gated (`REGISTERED_READ["noise"]` empty) and not due.
+
+**Box: 38 IQL runs, median 155k steps/h**, just under the 157.5k floor. **The maze mix, not
+the load:** all nine lanes are on large-maze cells at once, as on 2026-11-29 (§14.179). The
+next level returns to the medium mazes first. No action. No damage. The registry (32 of 32
+cells), controls, leveling, both of Study 1's RQ1 ladders and every companion readout are
+unchanged.
+
+**Not committed:** `results/replication_results.ipynb` shows a working-tree change, the
+author's own notebook run. Left as it is (notebooks are committed without outputs).
+
+**Latest files:** unchanged.
