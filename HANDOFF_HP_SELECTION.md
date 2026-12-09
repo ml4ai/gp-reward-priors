@@ -32235,3 +32235,57 @@ and every companion readout are unchanged.
 it waits for the replication.
 
 **Latest files:** unchanged.
+
+### 14.201 Sweep check 2026-12-08: THE REPLICATION'S REGISTERED SPARSITY READING — PARTIAL SUPPORT: MR and the ensemble mean SENSITIVE, PT and NMR NOT SENSITIVE ((b)); the noise block under way
+
+**The sparsity block is complete** (172 cells: full data, task, trivial, r16–r128, both
+protocols). `results/repl_readout.py rq1 --axis sparsity` reads all four families. It runs
+§14.5's registered test unchanged (rq1_readout's own functions), on the replication's new
+reward models (selected and trained at seeds 100–110), with leak-free return ranges in both
+protocols and rule N (index 0, §14.175) everywhere. Units are (variant, seed 101–110).
+One-sided exact Wilcoxon at 0.025; exact stratified 95% intervals.
+Output: `results/repl_rq1_readout_latest.txt`.
+
+**Usability (candidate, full data, task reward − zero):** medium_play +0.565, medium_diverse
++0.291 and large_play +0.233 are USABLE (each p 0.00098, 10/10 units). **large_diverse is
+EXCLUDED** (+0.018, p 0.5; 9 of 10 units tie at zero), so three usable variants and 30 units.
+
+| family | manipulation check (slope of A) | (a) candidate slope of S | (b) candidate − standard slope | (c) − zero / − mean-constant | VERDICT |
+|---|---|---|---|---|---|
+| MR | +0.033, rejects | +0.043 [+0.032, +0.054], p 5e-8 | **+0.018 [+0.005, +0.031], p 0.015, rejects** | +0.340, rejects | **SENSITIVE** |
+| PT | +0.051, rejects | +0.045 [+0.032, +0.059], p 3e-6 | −0.022 [−0.042, −0.002], p 0.99 | +0.223, rejects | NOT SENSITIVE ((b)) |
+| NMR | +0.032, rejects | +0.047 [+0.035, +0.059], p 7e-6 | −0.008 [−0.020, +0.005], p 0.80 | +0.331, rejects | NOT SENSITIVE ((b)) |
+| ENS_MEAN | +0.027, rejects | +0.030 [+0.016, +0.043], p 4e-4 | **+0.036 [+0.019, +0.052], p 0.006, rejects** | +0.276, rejects | **SENSITIVE** |
+
+- **RQ1 on the replication's sparsity ladder: PARTIAL SUPPORT** (4 of 4 families read). The
+  stricter per-family reading (§14.70, superseded by §14.106; reported beside it) is
+  REFUTED, because PT's and NMR's (b) do not reject.
+- **Within each family, against Study 1's sparsity ladder** (§14.101: REFUTED, 4 of 4 NOT
+  SENSITIVE): MR and the ensemble mean now read SENSITIVE; PT and NMR read NOT SENSITIVE on
+  (b) again. This compares each family with itself across the two studies, as the
+  replication intends (§14.83). Study 1's protocol and verdicts are unchanged.
+- In every family the per-variant (b) intervals are positive on medium_play and negative on
+  large_play. Descriptive, per variant, within family.
+- **No leak disclosure is needed here:** return ranges are split by length in both protocols,
+  and rule N uses index 0. Study 1's index-6/7 disclosure does not apply to the replication.
+- The "beside" items (the with-terminals trivial comparison) are not re-run in the
+  replication (§14.83 decision 5), so they print NOT READ.
+
+**Recorded:**
+- `repl_readout.REGISTERED_READ["sparsity"]` = {MR, PT, NMR, ENS_MEAN} (§14.201). The
+  replication's sparsity ladder cells may now be drawn and tabulated. Noise stays gated.
+- `repl_readout.py --selftest` passes.
+- `results/replication_results.ipynb` reads the gate, so its sparsity sections draw on its
+  next run (no edit needed).
+
+**The noise block:** every lane is on n01 (medium_play, medium_diverse; large_play starting).
+160 cells, about 9 days.
+- 187 of 332 files launched, 178 complete.
+- No duplicate sweep, and no crashed or failed IQL run since 2026-12-06 08:00 (465 runs).
+- `repl_readout.py status`: no audit note.
+
+**Box: 43 IQL runs, median 164k steps/h:** inside the rule. No damage. The registry (32 of
+32 cells), controls, leveling, both of Study 1's RQ1 ladders and every companion readout are
+unchanged.
+
+**Latest files:** `results/repl_rq1_readout_latest.txt` (new). The others are unchanged.
