@@ -32310,3 +32310,18 @@ unchanged.
 author's own notebook run. Left as it is (notebooks are committed without outputs).
 
 **Latest files:** unchanged.
+
+### 14.203 Sweep check 2026-12-10: replication 207/332 — n01 complete, every lane on n02; box 166k; nothing due
+
+**The replication:**
+- **216 of 332 files launched; 207 complete.** No duplicate sweep, and no crashed or failed
+  IQL run since 2026-12-06 08:00 (765 runs). `repl_readout.py status` has no audit note.
+- **The noise block:** n01 is complete (both protocols, all four mazes). Every lane is on n02
+  (medium_play, medium_diverse). That is 35 of 160 cells, about 7 days left. The noise
+  reading stays gated.
+
+**Box: 45 IQL runs, median 166k steps/h:** inside the rule; back on the medium mazes, as
+§14.202 expected. No damage. The registry (32 of 32 cells), controls, leveling, both of
+Study 1's RQ1 ladders and every companion readout are unchanged.
+
+**Latest files:** unchanged.
