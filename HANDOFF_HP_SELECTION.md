@@ -32439,3 +32439,8 @@ sudo on the box):
   one 13-minute window, in about three weeks.
 - Each sweep check's `lane_progress.py` lists failed runs, so a recurrence is caught and
   repaired by §14.73's rule.
+
+**DONE (author, on the box, 2026-12-14): the EL repair waiter is launched**
+(`REPAIR_Q=EL ./queues/repl_repair_waiter.sh`, log `repair_waiter_EL.log`). EL starts on the
+second of EA–EI to free, after C-lite's. At each check until then: the waiter is alive, and
+when EL starts, its four sweeps are the cells' only readable sweeps.
