@@ -32354,3 +32354,59 @@ damage. The registry (32 of 32 cells), controls, leveling, both of Study 1's RQ1
 every companion readout are unchanged.
 
 **Latest files:** unchanged.
+
+### 14.206 Sweep check 2026-12-14: FOUR n03 CELLS EACH LOST ONE SEED in one box event (2026-12-13 06:16–06:32 UTC); superseded; repair lane EL prepared (AUTHOR TO DECIDE WHEN); replication 273/332
+
+**The damage. These are confirmed losses (§14.199's rule):** each sweep is FINISHED, and the
+run crashed mid-training with its heartbeat stopped about 32 h before this check.
+
+| sweep | cell | lost seed (run) | died at step | last heartbeat (UTC) |
+|---|---|---|---|---|
+| `y0gozzjw` | `cand_n03_antmaze_large_play_pt` | 104 (`h1265qlu`) | 128,250 | 12-13 06:32 |
+| `6upxpn30` | `std_n03_antmaze_large_play_ens_mean` | 103 (`avns83z9`) | 781,250 | 12-13 06:22 |
+| `truq1rvl` | `cand_n03_antmaze_large_diverse_mr` | 105 (`n30fgm93`) | 799,750 | 12-13 06:20 |
+| `k8e4hqpb` | `cand_n03_antmaze_large_play_ens_mean` | 108 (`r5mxjxjn`) | 14,500 | 12-13 06:16 |
+
+- **Four runs, on four different lanes, stopped within 16 minutes: one box event,** not four
+  faults. The cause is not known yet. A host out-of-memory kill or a GPU fault are the
+  likely kinds. The other runs at that time survived.
+- The lanes moved on normally to their next cells.
+- The scratchpad crash scan was cleaned away again. `results/lane_progress.py` lists failed
+  runs per file itself, which is how these were found.
+
+**Repaired by the standing rule (§14.73):**
+- **The four sweeps are SUPERSEDED** (`results/superseded_sweeps.json`, 18 entries; self-test
+  passes). Their cells read as not run until re-run.
+- **`queues/repl_EL.txt`:** the four cells, each re-run whole; `DRY_RUN=1` passes.
+- **`queues/repl_repair_waiter.sh` is generalized:** `REPAIR_Q` names the repair queue
+  (default EK, unchanged), with logs `repair_waiter_<Q>.log` and `stage4_queue_<Q>.log`. It
+  starts the queue on the SECOND of EA–EI to free (C-lite takes the first), as the author
+  chose in §14.198 (a). `bash -n` passes.
+- **Families affected:** PT (one cell), the ensemble mean (two), MR (one). Their noise
+  readings wait on EL; NMR's does not.
+
+**AUTHOR TO DECIDE:**
+- **(a) EL behind the second lane to free,** as in §14.198. Nine lanes are kept, but EL ends
+  about 2 days after that lane frees (EA–EI have 5–7 cells left), so those three families'
+  noise readings come about 2 days after the rest.
+- **(b) EL now, as a 10th lane.** Readings sooner, but §14.198 measured that a 10th lane cut
+  the box's total throughput.
+- **Recommended: (a),** consistent with §14.198.
+
+**Box commands:**
+- **(a):** `DRY_RUN=1 REPAIR_Q=EL ./queues/repl_repair_waiter.sh`, then
+  `REPAIR_Q=EL ./queues/repl_repair_waiter.sh`.
+- **The cause (read-only).** The kernel log around the event (may need sudo):
+  `journalctl -k --since "2026-12-13 06:10:00 UTC" --until "2026-12-13 06:40:00 UTC" | grep -iE "oom|killed process|xid|nvrm" | head -30`
+  - and one dead run's own log: `tail -40 ~/iqlpref/wandb/run-*-r5mxjxjn/files/output.log`.
+
+**The replication:**
+- **286 of 332 files launched; 273 complete** (counted before superseding; 269 after).
+- The noise block is on n03's large mazes and n04's medium mazes.
+- **W&B's "running" listing included 14 runs that are finished** (a stale index; already
+  dropped by `box_status.py`).
+
+**Box: 45 IQL runs, median 163k steps/h:** inside the rule. The registry (32 of 32 cells),
+controls, leveling, both of Study 1's RQ1 ladders and every companion readout are unchanged.
+
+**Latest files:** unchanged.
