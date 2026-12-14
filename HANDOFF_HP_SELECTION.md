@@ -32418,3 +32418,24 @@ controls, leveling, both of Study 1's RQ1 ladders and every companion readout ar
 - At the next checks: the waiter is alive (`pgrep -fc 'repl_repair_waiter[.]sh --wait'` is
   1); EL starts after C-lite's lane and a second lane free; and the cause of 12-13 06:16, if
   the author runs the read-only commands above.
+
+**The cause of the 2026-12-13 event: looked for, NOT FOUND** (read-only; the author has no
+sudo on the box):
+- **The runs' own logs** end in evaluation-time output ("Target Goal" lines) with no
+  traceback. That is not informative: these runs print almost nothing outside evaluations,
+  so every run's log ends that way.
+- **W&B state "crashed"** means the heartbeat stopped without a clean exit. A Python error,
+  a CUDA out-of-memory error included, would show as "failed" with a traceback. None of the
+  four ever resumed, so the processes died; it was not a network gap.
+- **No host memory exhaustion:** the W&B system metrics of each dead run's last sample, 15 s
+  before death, show the box at 18–19% memory used, about 590 GB available. Each IQL process
+  was about 0.26% (about 1.9 GB). The box has 720 GB and no swap (`free -g`, 2026-12-14).
+- **The deaths were staggered:** 06:16:30, 06:19:19, 06:22:06, 06:29:56 UTC. That is one
+  process at a time, not a simultaneous kill.
+- `systemd-oomd` is **inactive**. The kernel log needs the `adm`/`systemd-journal` group or
+  sudo, which the author lacks. The author's user journal has **no entries** for the window.
+- **Open:** the box's administrator could read `journalctl` (kernel and system) for
+  2026-12-13 06:10–06:40 UTC. Until then the cause is unknown: 4 of about 3,000 IQL runs, in
+  one 13-minute window, in about three weeks.
+- Each sweep check's `lane_progress.py` lists failed runs, so a recurrence is caught and
+  repaired by §14.73's rule.
