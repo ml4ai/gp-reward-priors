@@ -32410,3 +32410,11 @@ run crashed mid-training with its heartbeat stopped about 32 h before this check
 controls, leveling, both of Study 1's RQ1 ladders and every companion readout are unchanged.
 
 **Latest files:** unchanged.
+
+**DECISION (author, 2026-12-14): (a), EL behind the second lane to free.** Box commands (in
+`pt`, from `~/iqlpref`): `git pull --recurse-submodules`, then
+`DRY_RUN=1 REPAIR_Q=EL ./queues/repl_repair_waiter.sh`, then
+`REPAIR_Q=EL ./queues/repl_repair_waiter.sh`. Expect "waiters: 1".
+- At the next checks: the waiter is alive (`pgrep -fc 'repl_repair_waiter[.]sh --wait'` is
+  1); EL starts after C-lite's lane and a second lane free; and the cause of 12-13 06:16, if
+  the author runs the read-only commands above.
