@@ -32444,3 +32444,22 @@ sudo on the box):
 (`REPAIR_Q=EL ./queues/repl_repair_waiter.sh`, log `repair_waiter_EL.log`). EL starts on the
 second of EA–EI to free, after C-lite's. At each check until then: the waiter is alive, and
 when EL starts, its four sweeps are the cells' only readable sweeps.
+
+### 14.207 Sweep check 2026-12-15: replication 275/332 — n04 under way; no new damage; EL waiting; box 161k; nothing due
+
+**The replication:**
+- **284 of 332 files launched; 275 complete.** These counts exclude §14.206's four superseded
+  sweeps: their cells now read as not run until EL re-runs them.
+- **No failed or crashed run** (`lane_progress.py`, every file), no duplicate sweep, and no
+  audit note (`repl_readout.py status`).
+- **The noise block:** every lane is on n04 (medium_diverse; large_play). That leaves n04 and
+  n045, about 3 days. EA–EI each have 6–7 of 37 cells left.
+- **EL** (the four repairs): 0 of 4, not started, as planned. It waits behind C-lite's lane
+  and a second lane to free.
+- W&B's "running" listing still includes 14 finished runs (a stale index); `box_status.py`
+  drops them.
+
+**Box: 45 IQL runs, median 161k steps/h:** inside the rule. The registry (32 of 32 cells),
+controls, leveling, both of Study 1's RQ1 ladders and every companion readout are unchanged.
+
+**Latest files:** unchanged.
