@@ -32463,3 +32463,25 @@ when EL starts, its four sweeps are the cells' only readable sweeps.
 controls, leveling, both of Study 1's RQ1 ladders and every companion readout are unchanged.
 
 **Latest files:** unchanged.
+
+### 14.208 Sweep check 2026-12-15 (later): replication 292/332 — n045 under way, the last noise level; no new damage; box 165k; nothing due
+
+**The replication:**
+- **301 of 332 files launched; 292 complete.** No failed or crashed run, no duplicate
+  sweep, and no audit note.
+- **The noise block:** n04 is finishing (large_diverse), and n045, the last level, is under
+  way (medium_play). EA–EI each have 4–6 cells left, about 1.5–2 days.
+- **EL** (the four §14.206 repairs) waits, as planned.
+
+**The order as the lanes free (all already in place):**
+1. the first lane to free: C-lite (`clite_waiter.sh`, §14.177);
+2. the second: EL (`repl_repair_waiter.sh`, REPAIR_Q=EL, §14.206);
+3. **step 1 of §14.185 waits until every replication lane has finished, EL included:**
+   `addsel_launch.sh` refuses while any `repl:` queue runs. Then on the author's go-ahead.
+- **Registered noise reading:** NMR's ladder is untouched by §14.206, so its reading comes as
+  soon as its cells complete. MR, PT and the ensemble mean wait on EL.
+
+**Box: 45 IQL runs, median 165k steps/h:** inside the rule. The registry (32 of 32 cells),
+controls, leveling, both of Study 1's RQ1 ladders and every companion readout are unchanged.
+
+**Latest files:** unchanged.
