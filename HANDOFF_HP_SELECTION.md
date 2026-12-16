@@ -32485,3 +32485,56 @@ controls, leveling, both of Study 1's RQ1 ladders and every companion readout ar
 controls, leveling, both of Study 1's RQ1 ladders and every companion readout are unchanged.
 
 **Latest files:** unchanged.
+
+### 14.209 REQUEST (author, 2026-12-16): how much goal information do the human labels carry? Shortest-path progress, and the pairs where it disagrees with path length (DESCRIPTIVE, no IQL, no learned reward)
+
+**Why (advisor's question on proposal Risk 3).** A non-sensitive result without terminals could mean the human labels carry little goal information, or that the evaluation protocol is the limit. The advisor asked whether the two can be told apart. Shortest-path progress, and the pairs where it disagrees with path length, answer this at the level of the labels. The positive control (simulated goal-progress labels) answers it at the level of policies, but is not requested here.
+
+**What exists.** The September analysis found agreement with the human labels, ties excluded, of 0.79–0.88 for path length and 0.55–0.77 for straight-line goal progress. Straight-line distance is the wrong measure in a maze, since corridor moves that bend away from the goal are still progress. `results/goal_structure.py` already computes shortest-path (BFS) distances from each maze cell to the evaluation goal's cell. Reuse its maze map, cell mapping and goal cells.
+
+**Data.** The four AntMaze preference datasets (PT labels, 1,000 pairs each, 100-step segments), with the segment indices addressing `d4rl.qlearning_dataset`'s arrays as for every other use of the labels. Ties are excluded from every agreement figure. Report their count.
+
+**Per segment, three measures** (torso x, y = observation dims 0–1):
+1. **Path length:** the summed step distance of the torso over the segment. This is the existing statistic.
+2. **Straight-line progress:** Euclidean distance to the goal at the first step minus at the last.
+3. **Shortest-path progress:** the shortest-path distance to the goal at the first step minus at the last.
+   - Use the BFS cell distances of `goal_structure.py`, converted to maze units with the environment's `maze_size_scaling`.
+   - Within a cell, interpolate bilinearly between the distances at the neighbouring free-cell centres, so progress within a cell is not lost.
+   - State the interpolation in the output.
+
+**Analyses (per dataset, and pooled over the four):**
+1. **Agreement of each measure with the human labels**, with exact binomial 95% intervals. This reproduces the September figures for measures 1 and 2 as a check, and adds measure 3.
+2. **Discordant pairs:** pairs where the segment with the longer path is not the one with more shortest-path progress. Exclude pairs where either measure's difference is exactly zero.
+   - Report their count.
+   - Report the share of human labels that favour the segment with more shortest-path progress, with an exact binomial 95% interval and a two-sided exact binomial p-value against 0.5.
+   - A share well above 0.5 means the labels follow goal progress when the two cues conflict. A share near or below 0.5 means they follow motion.
+3. **Descriptive and optional:** a logistic regression of the label on both measures, standardised within dataset, reporting the two coefficients with intervals.
+
+**Not done here:**
+- No IQL, no learned reward, no change to any registered reading.
+- Nothing is selected on this result. It is descriptive and feeds the proposal's Risk 3, the defense and the ICML paper's data section.
+- Labeler identity cannot be analysed. The PT work's Appendix C says only that "the authors" labelled the data.
+
+**Output:** `results/label_goal_info.py` (with `--selftest`), printing the tables above, saved as `results/label_goal_info_latest.txt`. Report the reading in its own section.
+
+### 14.209 Sweep check 2026-12-16: replication 309/332 — the last n045 cells running; the noise reading not readable yet; no new damage; box 163k
+
+**The replication:**
+- **318 of 332 files launched; 309 complete.** No failed or crashed run, no duplicate
+  sweep, and no audit note.
+- **The noise block:** only n045 remains (medium_diverse; large_play; large_diverse to come).
+  EA–EI have 1–4 cells left each, about 1–1.5 days.
+- **EL** (§14.206's four repairs) waits, as planned. Step 1 waits for EL to finish, on the
+  author's request (§14.208).
+
+**`repl_readout.py rq1 --axis noise` (registered; reads a family only when its ladder is
+complete): all four NOT READ.**
+- **NMR:** 4 cells left (n045 large_play and large_diverse, both protocols). Its reading comes
+  at the first check after they complete.
+- **MR, PT, ENS_MEAN:** their last n045 cells, plus §14.206's n03 repairs (EL).
+- The gate `REGISTERED_READ["noise"]` is still empty; nothing of the noise ladder is shown.
+
+**Box: 45 IQL runs, median 163k steps/h:** inside the rule. The registry (32 of 32 cells),
+controls, leveling, both of Study 1's RQ1 ladders and every companion readout are unchanged.
+
+**Latest files:** unchanged.
