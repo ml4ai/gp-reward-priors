@@ -32657,3 +32657,63 @@ progress:
     expected. Shortest-path progress is below straight-line on the diverse datasets, so their
     straight-line agreement partly reflects motion correlated with displacement, not progress
     through the maze.
+
+### 14.213 REGISTERED (author, 2026-12-16): the POSITIVE CONTROL — simulated goal-progress labels on a reduced sparsity ladder, fixed before any of its runs (proposal Risk 3)
+
+**Why.** The proposal's Risk 3 (`07-risk-factors.tex`): if the leak-free protocol is not
+sensitive, replace the human labels with simulated labels from a goal-progress rule and rerun
+a reduced ladder. If the families become sensitive under those labels, the limit lies in the
+human labels rather than in the protocol.
+- The replication's sparsity reading (§14.201) left PT and NMR NOT SENSITIVE on (b).
+- §14.212 found that the human labels follow motion over goal progress on three of the four
+  datasets.
+- This is the policy-level test of §14.210, which §14.212 separated only at the level of the
+  labels.
+
+**The author's choices (2026-12-16; all as recommended):**
+1. **Labels: the same pairs as the human labels.** Every non-tie pair of the replication's
+   own split files gets a simulated label: the segment with more SHORTEST-PATH PROGRESS
+   (§14.210's measure, `label_goal_info.py`: BFS through the maze, bilinear within a cell) is
+   preferred.
+   - Human ties stay out. Each pair keeps its train / val / test split and its place in the
+     nested reductions, so the training pool and every split are identical, and **only the
+     label content changes**.
+   - A pair whose two progresses are exactly equal keeps its human label (about 10 per
+     dataset, §14.212), and the count is reported.
+   - Validation and test are relabelled too, consistently: the measuring instrument (A) and
+     checkpoint selection use the simulated labels.
+2. **Families: all four.** MR, PT and NMR are trained on the simulated labels; the ensemble
+   mean reads the MR models.
+3. **Ladder: sparsity, full, r64 and r16** (three points, enough for a slope). This runs on
+   the three USABLE datasets (§14.201: medium_play, medium_diverse, large_play; large_diverse
+   failed usability), in BOTH protocols, so §14.5's test applies unchanged.
+4. **Timing:** after the replication (with EL), C-lite and §14.185 step 1.
+
+**The runs:**
+- **Reward models:** seeds 101–110, with the replication's selected configs (seed-100
+  winners, §14.83). No new selection. 3 families × 3 datasets × 3 levels × 10 seeds =
+  **270 models**.
+- **IQL:** rule N (index 0, §14.175), leak-free return ranges, seeds 101–110, both
+  protocols. 4 families × 3 datasets × 3 levels × 2 protocols × 10 = **720 runs (72 cells)**,
+  about 4 days on nine lanes, plus the training (about 2–3 days, as the replication's took).
+
+**The reading rule, fixed now:**
+- §14.5's registered test, unchanged: the manipulation check on A, then (a), (b), (c).
+  It runs on these cells (`rq1_readout`'s own functions, as `repl_readout.py` runs them) over
+  the three datasets' 30 units. The trivial floors are the replication's own (they do not
+  depend on the labels).
+- **For a family that was NOT SENSITIVE under the human labels (§14.201: PT, NMR):**
+  - SENSITIVE under the simulated labels → the limit lies in the human labels;
+  - NOT SENSITIVE again → the protocol, or the family in this pipeline, is the limit.
+- **For a family that was SENSITIVE (MR, ENS_MEAN):** reported beside, descriptively.
+- The manipulation check must pass on the simulated labels' own A, or that family is not
+  read.
+- Nothing here changes a registered reading of Study 1, the replication or the normalization
+  test. The comparison with the human-label replication is within each family.
+
+**Built now:** the simulated-label generator, `results/goalprog_labels.py` (§14.214).
+**Still to build before its runs:**
+- the training conditions in `experiment_conditions.py` (new condition names and output
+  directories, so no model can overwrite a replication model);
+- the IQL sweep files and queues;
+- the readout.
