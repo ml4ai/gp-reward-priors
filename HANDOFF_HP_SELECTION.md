@@ -32587,3 +32587,73 @@ indices; ties are [0.5, 0.5].
 CPU, about minutes): `python results/label_goal_info.py`.
 - Paste the printout. It is saved here as `results/label_goal_info_latest.txt`, and the
   reading goes in its own section.
+
+### 14.212 §14.210 READ (author ran `label_goal_info.py` on the box, 2026-12-16): when motion and goal progress conflict, the labels follow MOTION — strongly on the diverse datasets, partly on medium_play; large_play is the exception (DESCRIPTIVE)
+
+Output: `results/label_goal_info_latest.txt`. Run in `pt` with the live mazes (scaling 4.0;
+medium 26 free cells, BFS up to 10; large 46, up to 18).
+
+**Checks first:**
+- Path-length agreement reproduces September and §14.211's local run exactly (0.789 /
+  0.882 / 0.793 / 0.880).
+- Straight-line progress (0.627 / 0.594 / 0.777 / 0.559) sits inside September's
+  0.55–0.77, with large_play just above at 0.777.
+- The ties match (488 / 288 / 637 / 266).
+- Shortest-path progress is undefined nowhere (no "off the free cells" warning). Equal-measure
+  pairs: 1 / 8 / 0 / 1.
+- **Note:** the evaluation goal is read from one env instance's `target_goal`, which D4RL
+  jitters by about ±0.5 between instances (the two printed per dataset differ by about
+  0.2–1.0). That is small against a 4.0 cell.
+
+**(1) Agreement with the labels** (ties out; exact 95% intervals):
+
+| dataset | path length | straight-line progress | shortest-path progress |
+|---|---|---|---|
+| medium_play | 0.789 [0.751, 0.824] | 0.627 [0.583, 0.669] | 0.644 [0.601, 0.685] |
+| medium_diverse | 0.882 [0.856, 0.905] | 0.594 [0.557, 0.630] | 0.523 [0.485, 0.560] |
+| large_play | 0.793 [0.748, 0.834] | 0.777 [0.730, 0.819] | **0.810 [0.766, 0.849]** |
+| large_diverse | 0.880 [0.854, 0.903] | 0.559 [0.522, 0.595] | 0.492 [0.456, 0.529] |
+| pooled | 0.847 [0.832, 0.861] | 0.619 [0.599, 0.639] | 0.585 [0.565, 0.605] |
+
+**(2) Discordant pairs** (the longer path is not the one with more shortest-path progress):
+the share of labels favouring MORE shortest-path progress:
+
+| dataset | discordant / non-tie | share favouring goal progress | two-sided p vs 0.5 |
+|---|---|---|---|
+| medium_play | 218 / 512 | 0.330 [0.268, 0.397] | 6.0e-7 |
+| medium_diverse | 336 / 712 | 0.125 [0.092, 0.165] | 1.0e-47 |
+| large_play | 84 / 363 | 0.536 [0.424, 0.645] | 0.59 |
+| large_diverse | 352 / 734 | 0.097 [0.068, 0.132] | 6.1e-59 |
+| pooled | 990 / 2321 | 0.195 [0.171, 0.221] | 1.0e-87 |
+
+**(3) Logistic regression** (standardised within dataset; descriptive), path / shortest-path
+progress:
+- medium_play +2.15 [1.75, 2.55] / +1.41 [0.97, 1.85];
+- medium_diverse +3.71 [3.16, 4.26] / −0.34 [−0.62, −0.07];
+- large_play +0.79 [0.34, 1.25] / **+2.93 [2.11, 3.76]**;
+- large_diverse +3.66 [3.13, 4.19] / −0.81 [−1.09, −0.54];
+- pooled +2.66 [2.45, 2.87] / +0.16 [0.02, 0.30].
+
+**Reading (descriptive; nothing selected; no registered reading changes):**
+- **The diverse datasets' labels carry essentially no goal information beyond motion.**
+  Shortest-path agreement is at chance (medium_diverse 0.523, large_diverse 0.492; both
+  intervals contain 0.5). When the cues conflict the labels side with motion about 88–90% of
+  the time. Given path length, more goal progress is slightly DISfavoured (a negative
+  coefficient).
+- **medium_play carries some.** Goal progress has its own positive weight (+1.41), but motion
+  wins most conflicts (0.33 for goal progress).
+- **large_play is the exception.** Shortest-path progress agrees best of the three measures
+  (0.810). Conflicts split evenly (0.536, p 0.59), and goal progress outweighs path length in
+  the regression (+2.93 against +0.79). Large_play also has the most ties (637 of 1,000),
+  so this rests on 363 labelled pairs.
+- **For the proposal's Risk 3:** on three of the four datasets a non-sensitive result without
+  terminals is consistent with labels that carry little goal information beyond motion. That
+  is a property of the labels, which the evaluation protocol cannot add back. large_play's
+  labels do carry it.
+  - **This does not decide between the two explanations for any reading.** It separates them
+    at the level of the labels only. The positive control (simulated goal-progress labels)
+    is the policy-level test and is not requested (§14.210).
+  - The straight-line measure understates goal progress where corridors bend, as §14.210
+    expected. Shortest-path progress is below straight-line on the diverse datasets, so their
+    straight-line agreement partly reflects motion correlated with displacement, not progress
+    through the maze.
