@@ -32486,7 +32486,29 @@ controls, leveling, both of Study 1's RQ1 ladders and every companion readout ar
 
 **Latest files:** unchanged.
 
-### 14.209 REQUEST (author, 2026-12-16): how much goal information do the human labels carry? Shortest-path progress, and the pairs where it disagrees with path length (DESCRIPTIVE, no IQL, no learned reward)
+### 14.209 Sweep check 2026-12-16: replication 309/332 — the last n045 cells running; the noise reading not readable yet; no new damage; box 163k
+
+**The replication:**
+- **318 of 332 files launched; 309 complete.** No failed or crashed run, no duplicate
+  sweep, and no audit note.
+- **The noise block:** only n045 remains (medium_diverse; large_play; large_diverse to come).
+  EA–EI have 1–4 cells left each, about 1–1.5 days.
+- **EL** (§14.206's four repairs) waits, as planned. Step 1 waits for EL to finish, on the
+  author's request (§14.208).
+
+**`repl_readout.py rq1 --axis noise` (registered; reads a family only when its ladder is
+complete): all four NOT READ.**
+- **NMR:** 4 cells left (n045 large_play and large_diverse, both protocols). Its reading comes
+  at the first check after they complete.
+- **MR, PT, ENS_MEAN:** their last n045 cells, plus §14.206's n03 repairs (EL).
+- The gate `REGISTERED_READ["noise"]` is still empty; nothing of the noise ladder is shown.
+
+**Box: 45 IQL runs, median 163k steps/h:** inside the rule. The registry (32 of 32 cells),
+controls, leveling, both of Study 1's RQ1 ladders and every companion readout are unchanged.
+
+**Latest files:** unchanged.
+
+### 14.210 REQUEST (author, 2026-12-16): how much goal information do the human labels carry? Shortest-path progress, and the pairs where it disagrees with path length (DESCRIPTIVE, no IQL, no learned reward)
 
 **Why (advisor's question on proposal Risk 3).** A non-sensitive result without terminals could mean the human labels carry little goal information, or that the evaluation protocol is the limit. The advisor asked whether the two can be told apart. Shortest-path progress, and the pairs where it disagrees with path length, answer this at the level of the labels. The positive control (simulated goal-progress labels) answers it at the level of policies, but is not requested here.
 
@@ -32516,25 +32538,3 @@ controls, leveling, both of Study 1's RQ1 ladders and every companion readout ar
 - Labeler identity cannot be analysed. The PT work's Appendix C says only that "the authors" labelled the data.
 
 **Output:** `results/label_goal_info.py` (with `--selftest`), printing the tables above, saved as `results/label_goal_info_latest.txt`. Report the reading in its own section.
-
-### 14.209 Sweep check 2026-12-16: replication 309/332 — the last n045 cells running; the noise reading not readable yet; no new damage; box 163k
-
-**The replication:**
-- **318 of 332 files launched; 309 complete.** No failed or crashed run, no duplicate
-  sweep, and no audit note.
-- **The noise block:** only n045 remains (medium_diverse; large_play; large_diverse to come).
-  EA–EI have 1–4 cells left each, about 1–1.5 days.
-- **EL** (§14.206's four repairs) waits, as planned. Step 1 waits for EL to finish, on the
-  author's request (§14.208).
-
-**`repl_readout.py rq1 --axis noise` (registered; reads a family only when its ladder is
-complete): all four NOT READ.**
-- **NMR:** 4 cells left (n045 large_play and large_diverse, both protocols). Its reading comes
-  at the first check after they complete.
-- **MR, PT, ENS_MEAN:** their last n045 cells, plus §14.206's n03 repairs (EL).
-- The gate `REGISTERED_READ["noise"]` is still empty; nothing of the noise ladder is shown.
-
-**Box: 45 IQL runs, median 163k steps/h:** inside the rule. The registry (32 of 32 cells),
-controls, leveling, both of Study 1's RQ1 ladders and every companion readout are unchanged.
-
-**Latest files:** unchanged.
