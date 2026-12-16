@@ -32717,3 +32717,44 @@ human labels rather than in the protocol.
   directories, so no model can overwrite a replication model);
 - the IQL sweep files and queues;
 - the readout.
+
+### 14.214 The positive control, part 1 BUILT: `results/goalprog_labels.py`, the simulated labels (§14.213)
+
+**What it writes.** For each of the replication's own split files (medium_play,
+medium_diverse, large_play; seeds 101–110; base train / val / test, and the r64 and r16
+training subsets), the same file with ONLY its labels replaced. The rule: the segment with more
+shortest-path progress is preferred, computed by `label_goal_info.py`'s own functions, so it is
+exactly §14.212's measure.
+- A pair with exactly equal progress keeps its human label (counted).
+- Every other dataset (states, actions, masks, timesteps) and every attribute is copied
+  unchanged. The file records the rule and its source.
+- Output goes to `<seed dir>/goalprog/<same name>` and
+  `<seed dir>/goalprog/reduction/<same name>`: a separate tree, so no existing file changes.
+- 3 datasets × 10 seeds × 5 files = 150 files.
+
+**Safeguards:**
+- the default is a dry run: it prints per file the pairs, the equal-progress count and the
+  agreement with the human labels;
+- `--write` writes atomically and refuses to overwrite without `--force`;
+- a source with ties is refused (the replication's splits hold none);
+- `--check` verifies every written file against its source: every dataset equal but the
+  labels, and the labels following the rule.
+
+**Self-test:** the rule, including equal progress keeping the human label; a pair where the
+human followed motion against progress, relabelled; datasets and attributes copied; the refusal
+to overwrite; the check catching a tampered label; and ties refused.
+
+**Cross-check to expect:** each file's agreement with the human labels is the shortest-path
+agreement of §14.212 on that file's pairs (medium_play about 0.64, medium_diverse about 0.52,
+large_play about 0.81).
+
+**Box commands** (in `pt`, from `~/iqlpref`; read-only until `--write`; CPU):
+1. `git pull --recurse-submodules`
+2. `python results/goalprog_labels.py` (dry run)
+3. Writing (`--write`, then `--check`) is safe at any time, since it only adds files in
+   `goalprog/`. It can wait until the rest is built.
+
+**Still to build before the positive control runs (§14.213):**
+- the training conditions in `experiment_conditions.py`;
+- the IQL sweep files and queues;
+- the readout.
