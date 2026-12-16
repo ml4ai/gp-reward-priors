@@ -39,6 +39,10 @@
 #               r16 r32 r64 r128      Experiment 1, data sparsity
 #               n01 n02 n03 n04 n045  Experiment 2, label noise, PRIMARY arm
 #               n01o ... n045o        Experiment 2, SENSITIVITY arm (mr/pt/nmr, medium_play)
+#               gp gpr64 gpr16        the POSITIVE CONTROL (handoff 14.213, 14.215): simulated
+#                                     goal-progress labels; CONFIG_SET=repl, MR/PT/NMR,
+#                                     VARIANTS="medium_play medium_diverse large_play";
+#                                     its validation split is the goalprog one too
 #             A condition changes only the split files a run reads and the
 #             directory it writes, both defined in scripts_bnn/experiment_conditions.py
 #             (handoff sections 11 and 13).  With COND set, SEEDS defaults to 1..10

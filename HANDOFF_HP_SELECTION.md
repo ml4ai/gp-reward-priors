@@ -32758,3 +32758,82 @@ large_play about 0.81).
 - the training conditions in `experiment_conditions.py`;
 - the IQL sweep files and queues;
 - the readout.
+
+### 14.215 The positive control, the rest BUILT: training conditions, IQL cells and queues, accuracy, readout (§14.213)
+
+Everything §14.213 needs is now built and self-tested. Nothing has run and nothing touches the
+running lanes. The order stays as registered: after the replication (with EL), C-lite and
+§14.185 step 1.
+
+**1. Training conditions** (`scripts_bnn/experiment_conditions.py`). Three new condition
+names, `gp` (full data), `gpr64` and `gpr16` (the nested r64 / r16 subsets), kind `goalprog`.
+- They read `<seed dir>/goalprog/...`, the files `results/goalprog_labels.py` writes (§14.214).
+- **Validation is the goalprog file too.** This is the one documented exception to "validation
+  is never overridden" (§11.2): the labels are the treatment, so the instrument must use them.
+  `expected_run_paths` / `check_run_paths` expect it only for `gp*`.
+- Scope: MR, PT, NMR; medium_play, medium_diverse, large_play; seeds 101–110. Anything else is
+  refused.
+- Output: `exp/reward_learning/antmaze_<v>_<fam>_<gp|gpr64|gpr16>_eval_<seed>`, new names, so no
+  replication model can be overwritten.
+- They are NOT in `ALL_CONDS` (like ties), so no Study 1 or replication tool picks them up.
+- 90 jobs per family, 270 models in all. `train_rewards.sh` documents them; it needs no change.
+- Self-test extended (split paths, scope refusals, output names, val path, job count).
+
+**2. IQL cells** (`goalprog.py`, `goalprog_sweeps/`, 72 files). Each is the replication's own
+full-data cell (`repl_sweeps/<std|cand>_full_antmaze_<v>_<fam>.yaml`: rule N index 0, leak-free
+return ranges, seeds 101–110) with ONE change: `reward_model_root` points to the gp / gpr64 /
+gpr16 models. The ensemble mean reads the MR models, as in the replication.
+- `goalprog.py write` re-derives every file and checks that no other parameter differs.
+- 4 families × 3 datasets × 3 levels × 2 protocols = 72 cells.
+- The references (task reward, zero, mean-constant) are the replication's own cells and are not
+  re-run.
+
+**3. Queues.** `queues/goalprog_G{A..I}.txt`: 8 cells each, on the replication lanes' GPU lists;
+each validates under `stage4_queue.sh` DRY_RUN. `goalprog_sweeps/launch.sh` launches one file.
+`queues/goalprog_launch.sh` checks, and changes nothing if any check fails:
+- no replication (`repl:`) or step-1 (`addsel:`) lane is running, and no goalprog lane;
+- all 270 models exist (`best_model.pt`);
+- every queued file exists with the GOALPROG lineage mark; no lane log exists.
+
+**4. Accuracy A** (`results/rq1_accuracy.py measure --goalprog`). Same measurement, seeds 101–110,
+the three datasets, levels gp / gpr64 / gpr16. Each model is scored on its own goalprog
+validation split. It writes `exp/rq1_accuracy_goalprog.json` and refuses to write Study 1's or
+the replication's accuracy file.
+
+**5. Readout** (`results/goalprog_readout.py`). §14.5's test unchanged, run through
+`rq1_readout`'s own functions as `repl_readout.py` does:
+- the ladder: full, r64, r16 (x = log2 of the pairs);
+- the three datasets; usability from the replication's task and zero cells;
+- units = seed − 100;
+- A from the goalprog accuracy file. It has no logged-accuracy cross-check: training logs against
+  the same split.
+
+It then prints §14.213's registered reading, each family against its human-label verdict
+(§14.201):
+- PT and NMR (NOT SENSITIVE under the human labels): SENSITIVE here → the limit lies in the human
+  labels; NOT SENSITIVE here → the protocol, or the family in this pipeline, is the limit.
+- MR and ENS_MEAN (SENSITIVE under the human labels): reported beside, descriptively.
+- A family that fails its manipulation check here is not read.
+
+Self-test: the axis, the 72-cell spec, the interpretation table, cell arrangement with the
+replication's references, and accuracy rekeying.
+
+**Box commands, in order** (in `pt`, from `~/iqlpref` unless noted). Run them when the
+replication, C-lite and step 1 are done:
+1. `git pull --recurse-submodules`
+2. `python results/goalprog_labels.py --write`, then `python results/goalprog_labels.py --check`
+3. Training, from `~/iqlpref/gp_reward-priors`, one family at a time. First the dry run, which
+   checks every split file and output directory:
+   `DRY_RUN=1 CONFIG_SET=repl COND="gp gpr64 gpr16" VARIANTS="medium_play medium_diverse large_play" ./train_rewards.sh mr`
+   Then the same command without `DRY_RUN=1`, for `mr`, `pt` and `nmr`.
+4. `python results/rq1_accuracy.py measure --goalprog` (CPU; resumable)
+5. `DRY_RUN=1 ./queues/goalprog_launch.sh`, then `./queues/goalprog_launch.sh`
+6. When the 72 cells finish: copy `exp/rq1_accuracy_goalprog.json` over and run
+   `results/goalprog_readout.py` here.
+
+**Not checked here:** `train_rewards.sh`'s dry run needs bash ≥ 4.3, which this Mac lacks.
+The condition arguments it passes were checked directly (`experiment_conditions.py args`). The
+box's step-3 dry run is the end-to-end check.
+
+**Note for the sweep checks:** the goalprog sweeps match no replication or Study 1 spec entry, so
+the existing readouts ignore them. `goalprog_readout.py` is their only reader.

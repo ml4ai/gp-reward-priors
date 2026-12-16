@@ -22,7 +22,14 @@ CONDITIONS
                           Same training labels, UNCORRUPTED test.  MR and PT on
                           medium_play only (scope fixed 2026-10-02, §11.3).
 
-  Validation is NEVER overridden.  It is a measuring instrument and stays the
+  gp gpr64 gpr16          The POSITIVE CONTROL (handoff §14.213): the replication's own
+                          splits with simulated goal-progress labels (results/goalprog_labels.py),
+                          <seed dir>/goalprog/...: full data, and the nested r64 / r16 subsets.
+                          MR, PT, NMR; medium_play, medium_diverse, large_play; seeds 101-110.
+                          The ONE exception to the rule below: validation is the goalprog
+                          file too, since the labels themselves are the treatment (§14.213).
+
+  Validation is NEVER overridden (except gp*, above).  It is a measuring instrument and stays the
   base, uncorrupted file in every condition (§11.2).  The corrupted validation
   files on disk belong to a superseded design; this module cannot name them.
 
@@ -77,6 +84,11 @@ ALL_CONDS = SPARSITY + NOISE_PRIMARY + NOISE_ORACLE
 TIES = "ties"
 TIES_VARIANTS = ("large_play", "medium_diverse")
 TIES_FAMILIES = ("mr", "pt", "nmr")
+# The positive control (handoff §14.213): kept OUT of ALL_CONDS, like ties -- not a level of
+# either ladder of Study 1 or the replication.
+GOALPROG = {"gp": None, "gpr64": 64, "gpr16": 16}
+GOALPROG_VARIANTS = ("medium_play", "medium_diverse", "large_play")
+GOALPROG_FAMILIES = ("mr", "pt", "nmr")
 # §11.3: the SENSITIVITY arm's families.  NMR joined on 2026-10-22 (author, handoff
 # 14.18): it picks its checkpoint on the test split, as MR and PT do.
 ORACLE_FAMILIES = ("mr", "pt", "nmr")
@@ -102,7 +114,9 @@ def parse(cond):
                 "arm": "oracle" if m.group(2) else "primary"}
     if cond == TIES:
         return {"kind": "ties", "level": None, "arm": None}
-    raise ValueError(f"unknown condition {cond!r}; choose from {' '.join(ALL_CONDS)} {TIES}")
+    if cond in GOALPROG:
+        return {"kind": "goalprog", "level": GOALPROG[cond], "arm": None}
+    raise ValueError(f"unknown condition {cond!r}; choose from {' '.join(ALL_CONDS)} {TIES} {' '.join(GOALPROG)}")
 
 
 def env_of(variant):
@@ -133,6 +147,11 @@ def check_allowed(family, variant, seed, cond):
             raise ValueError(f"ties: the ablation is MR, PT and NMR only, not {family} (§14.2 item 3)")
         if variant not in TIES_VARIANTS:
             raise ValueError(f"ties: the ablation runs on {' and '.join(TIES_VARIANTS)} only (§14.2 item 3)")
+    if c["kind"] == "goalprog":
+        if family not in GOALPROG_FAMILIES or variant not in GOALPROG_VARIANTS or int(seed) not in REPL_EVAL_SEEDS:
+            raise ValueError(f"{cond}: the positive control (§14.213) is MR, PT and NMR on "
+                             f"{', '.join(GOALPROG_VARIANTS)} at seeds 101-110 only")
+        return
     if int(seed) in REPL_EVAL_SEEDS:
         if family not in REPL_FAMILIES or c["kind"] == "ties" or c["arm"] == "oracle":
             raise ValueError(f"seed {seed}: the replication (§14.83) trains MR, PT and NMR on the "
@@ -151,11 +170,19 @@ def check_allowed(family, variant, seed, cond):
 
 
 def split_overrides(family, variant, seed, cond, data_root):
-    """{"train_dataset": path[, "test_dataset": path]}.  Never a val_dataset."""
+    """{"train_dataset": path[, "test_dataset": path]}.  Never a val_dataset, except the positive
+    control's gp* (§14.213), whose every split carries the simulated labels."""
     check_allowed(family, variant, seed, cond)
     c = parse(cond)
     env = env_of(variant)
     sd = os.path.join(data_root, env, "eval", f"seed_{seed}")
+    if c["kind"] == "goalprog":
+        gd = os.path.join(sd, "goalprog")
+        train = (os.path.join(gd, f"{env}_pref_train_{seed}.hdf5") if c["level"] is None
+                 else os.path.join(gd, "reduction", f"{env}_pref_train_{seed}_{c['level']}.hdf5"))
+        return {"train_dataset": train,
+                "val_dataset": os.path.join(gd, f"{env}_pref_val_{seed}.hdf5"),
+                "test_dataset": os.path.join(gd, f"{env}_pref_test_{seed}.hdf5")}
     if c["kind"] == "ties":
         # validation stays the base split (tie-free accuracy is the metric); the
         # validation ties are kept apart in ties/..._valties_<s>.hdf5 (§14.20)
@@ -184,7 +211,7 @@ def cli_args(family, variant, seed, cond, data_root, out_parent="./exp/reward_le
     """
     ov = split_overrides(family, variant, seed, cond, data_root)
     args = []
-    for k in ("train_dataset", "test_dataset"):
+    for k in ("train_dataset", "val_dataset", "test_dataset"):
         if k in ov:
             args += [f"--{k}", ov[k]]
     args += [f"--{OUT_KEY[family]}", f"{out_parent}/{model_base(variant, family, cond)}"]
@@ -200,8 +227,8 @@ def expected_run_paths(family, variant, seed, cond):
     env = env_of(variant)
     base = f"{env}/eval/seed_{seed}/{env}_pref_{{}}_{seed}.hdf5"
     ov = split_overrides(family, variant, seed, cond, "")
-    want = {"val_dataset": base.format("val")}          # ALWAYS the base file
-    for part in ("train", "test"):
+    want = {"val_dataset": base.format("val")}          # ALWAYS the base file (gp*: its goalprog file)
+    for part in ("train", "val", "test") if "val_dataset" in ov else ("train", "test"):
         k = f"{part}_dataset"
         want[k] = ov[k].lstrip("/") if k in ov else base.format(part)
     want["out"] = f"{model_base(variant, family, cond)}_{seed}"
@@ -516,6 +543,24 @@ def selftest():
             raise AssertionError("label_commands accepted a bad request")
         except ValueError:
             pass
+    # the positive control (§14.213): its own splits (val included), its own output dirs, its scope
+    ov = split_overrides("pt", "large_play", 103, "gpr16", "D")
+    assert ov == {"train_dataset": "D/antmaze-large-play-v2/eval/seed_103/goalprog/reduction/antmaze-large-play-v2_pref_train_103_16.hdf5",
+                  "val_dataset": "D/antmaze-large-play-v2/eval/seed_103/goalprog/antmaze-large-play-v2_pref_val_103.hdf5",
+                  "test_dataset": "D/antmaze-large-play-v2/eval/seed_103/goalprog/antmaze-large-play-v2_pref_test_103.hdf5"}, ov
+    assert split_overrides("mr", "medium_play", 101, "gp", "D")["train_dataset"].endswith("goalprog/antmaze-medium-play-v2_pref_train_101.hdf5")
+    assert model_base("medium_play", "nmr", "gpr64") == "antmaze_medium_play_nmr_gpr64_eval"
+    assert all(c not in ALL_CONDS for c in GOALPROG)
+    for bad in (("bnn", "medium_play", 101), ("mr", "large_diverse", 101), ("mr", "medium_play", 5)):
+        try:
+            check_allowed(*bad, "gp")
+            raise AssertionError(f"gp allowed {bad}")
+        except ValueError:
+            pass
+    w = expected_run_paths("mr", "medium_play", 104, "gp")
+    assert w["val_dataset"].endswith("seed_104/goalprog/antmaze-medium-play-v2_pref_val_104.hdf5"), w
+    assert expected_run_paths("mr", "medium_play", 4, "r16")["val_dataset"].endswith("seed_4/antmaze-medium-play-v2_pref_val_4.hdf5")
+    assert len(jobs("nmr", list(GOALPROG_VARIANTS), list(REPL_EVAL_SEEDS), list(GOALPROG))) == 90
     print("selftest OK")
     return 0
 
