@@ -32538,3 +32538,52 @@ controls, leveling, both of Study 1's RQ1 ladders and every companion readout ar
 - Labeler identity cannot be analysed. The PT work's Appendix C says only that "the authors" labelled the data.
 
 **Output:** `results/label_goal_info.py` (with `--selftest`), printing the tables above, saved as `results/label_goal_info_latest.txt`. Report the reading in its own section.
+
+### 14.211 §14.210 BUILT: `results/label_goal_info.py` (descriptive; no IQL, no learned reward); path-length agreement already reproduces September; the full run needs the box
+
+**Data:** `gp_reward-priors/data/antmaze/<env>/<env>_pref.hdf5`. These are PT's 1,000 pairs
+per dataset, with the segments' own states cut from `qlearning_dataset`'s arrays by PT's
+indices; ties are [0.5, 0.5].
+- Ties: medium_play 488, medium_diverse 288, large_play 637, large_diverse 266. That
+  matches the step 0 decoding of PT's raw labels (§14.187).
+- Every segment has all 100 steps valid.
+
+**Measures** (torso x, y = observation dims 0–1, valid steps):
+- path length;
+- straight-line progress, |p_first − goal| − |p_last − goal|;
+- **shortest-path progress**, D(p_first) − D(p_last).
+  - D is `goal_structure.py`'s BFS cell distance to the evaluation goal's cell, × the
+    env's `maze_size_scaling`, from the **live** env (maze, scaling, offset,
+    `target_goal`). The hard-coded large layout is a different maze (§4.3.110).
+  - **Within a cell, D is interpolated bilinearly** between the four surrounding free-cell
+    centres. Wall corners are dropped and the weights renormalized. The diagonal corner is
+    used only when a cell it shares with the point's own cell is free, so no distance leaks
+    across a wall. The output states this.
+
+**Analyses**, per dataset and pooled:
+1. each measure's agreement with the labels, with exact (Clopper–Pearson) 95% intervals;
+   ties and equal-measure pairs are dropped and counted;
+2. **discordant pairs** (the longer path is not the one with more shortest-path progress;
+   both differences nonzero): their count; the share of labels favouring more
+   shortest-path progress, with an exact 95% interval and a two-sided exact binomial p
+   against 0.5;
+3. a logistic regression of "first preferred" on the two segment differences, standardised
+   within dataset, with Wald 95% intervals (descriptive).
+
+**Checked:**
+- `--selftest` covers BFS; the interpolation (exact at centres, linear between neighbours,
+  no leak across a wall, a diagonal dropped at a wall corner); a bending corridor where
+  shortest-path progress is positive while straight-line progress is negative; the
+  Clopper–Pearson and binomial values; agreement, ties and equal pairs; the discordant
+  count; and that the logistic fit recovers known coefficients.
+- **On the real labels, here (no maze needed): path-length agreement reproduces
+  September's 0.79–0.88:**
+  - medium_play 0.789 [0.751, 0.824] (404/512);
+  - medium_diverse 0.882 [0.856, 0.905] (628/712);
+  - large_play 0.793 [0.748, 0.834] (288/363);
+  - large_diverse 0.880 [0.854, 0.903] (646/734).
+
+**Box command** (in `pt`, from `~/iqlpref`, after `git pull --recurse-submodules`; read-only,
+CPU, about minutes): `python results/label_goal_info.py`.
+- Paste the printout. It is saved here as `results/label_goal_info_latest.txt`, and the
+  reading goes in its own section.
