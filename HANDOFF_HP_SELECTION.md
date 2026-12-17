@@ -32890,3 +32890,32 @@ take about a day; EL's remaining 3 take longer, so EM should not delay step 1.
    `tail -20 wandb/run-*-434teabp/files/output.log wandb/run-*-oz4vnmav/files/output.log`
    and the GPUs' error counters:
    `nvidia-smi -q -d PAGE_RETIREMENT,ROW_REMAPPER,ECC | grep -i "pending\|failure\|uncorr" | sort | uniq -c`
+
+### 14.217 EM's launcher fixed: it reads the running processes, not the waiters' logs (§14.216)
+
+**What failed.** On the box, `repl_em_launch.sh` stopped with "repair_waiter_EL.log names no freed
+lane". Nothing changed. The launcher took EL's lane from a log line it expected EL's waiter to
+write. EL is running (lane_progress at 12-17 sees its first cell), so the log does not hold that
+line in the form assumed. I did not see the log.
+
+**A second fault, found while fixing it.** The "already launched" check looked for any running
+queue that lists EM's first cell. EI's own original queue lists that cell, so while EI's queue
+script ran, the check would have refused wrongly.
+
+**The fix** (`queues/repl_em_launch.sh`):
+- A lane is free when NO running `stage4_queue.sh` uses its GPU list (its own queue, EL's, or any
+  other) and C-lite is not on it. Each lane's list is distinct, and a queue script's command line
+  starts with its list.
+- C-lite's lane comes from the running `calibration_clite.py run --gpus …` command: its four GPUs
+  are the first four of its lane's list. If no C-lite process runs, the launcher says so.
+- An EM queue is recognized only by its two cells in order. EI's queue no longer counts.
+- No log is read. The dry run prints every lane as "queue running (at <cell>)", "C-lite" or
+  "free", and names the lane EM would take.
+- Tested (bash 3 harness, the patterns only; the script needs bash 4) on simulated process lists:
+  queues found by GPU list under `bash ./…` and `/bin/bash ./…`, C-lite's GPUs read, EI's queue
+  ignored, and a launched EM seen.
+
+**Box commands** (from `~/iqlpref`, in `pt`):
+1. `git pull --recurse-submodules`
+2. `DRY_RUN=1 ./queues/repl_em_launch.sh` (read its lane table)
+3. `./queues/repl_em_launch.sh`
