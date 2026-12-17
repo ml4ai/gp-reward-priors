@@ -32837,3 +32837,56 @@ box's step-3 dry run is the end-to-end check.
 
 **Note for the sweep checks:** the goalprog sweeps match no replication or Study 1 spec entry, so
 the existing readouts ignore them. `goalprog_readout.py` is their only reader.
+
+### 14.216 Sweep check 2026-12-17: TWO n045 CELLS EACH LOST ONE SEED at the same second (2026-12-16 21:35:51 UTC); superseded; repair lane EM prepared; replication 324/332
+
+**The new loss (the §14.206 pattern again).** Two runs died at the same second while about 40
+others ran on and finished normally:
+
+| cell (lane) | sweep | seed (run) | died at step | heartbeat stopped |
+|---|---|---|---|---|
+| std_n045_antmaze_large_play_ens_mean (EI) | on5c9i8q | 104 (434teabp) | 630,250 | 21:35:52 UTC |
+| std_n045_antmaze_medium_diverse_mr (ED) | q1ldzhwo | 110 (oz4vnmav) | 911,250 | 21:35:51 UTC |
+
+- Both sweeps are FINISHED and both runs crashed, so by `wandb-crashed-may-be-labelling` the
+  seeds are lost. Neither run uploaded `output.log`, as in §14.206.
+- This is now 6 runs in 2 events, each event killing a few runs at once on different lanes. That
+  looks like one external cause, not a fault in the runs. Candidates: a GPU fault, or something
+  killing processes. Not found yet. The agent logs name each run's GPU
+  (`repl_sweeps/logs/agent_<sweep>_g<gpu>_a0.log`): if both events hit the same GPU, that points
+  to the card.
+- Both sweeps are added to `results/superseded_sweeps.json` (now 20 entries). The cells are
+  re-run whole (§14.73).
+
+**Repair lane EM** (`queues/repl_EM.txt`): the 2 cells, as fresh sweeps of the unchanged files.
+Lanes have begun to finish (EA, EB, EF, EG are done), so EM needs no waiter.
+`queues/repl_em_launch.sh` takes a finished lane that neither C-lite (`clite_waiter.log`) nor EL
+(`repair_waiter_EL.log`) holds, so the box stays at nine lanes' load. It checks first and changes
+nothing on any failure. EM is a `repl:` queue, so step 1's launcher waits for it too. EM's 2 cells
+take about a day; EL's remaining 3 take longer, so EM should not delay step 1.
+
+**Status.**
+- **Replication: 327 of 332 files launched, 324 complete.** Not launched: EL's last 3 and EM's 2.
+- **EL:** started; its first cell (cand_n03_antmaze_large_play_pt, uk2s497h) runs wave 1.
+- **Still running:** the last large_diverse n045 cells: PT std and cand, NMR cand, ENS std,
+  wave 2. MR's large_diverse n045 cell (xd4522v6) was also in wave 2 at the check.
+- **Speed:** 25 runs, median 179k steps/h, above the 157.5k floor.
+- **Study 1 readouts** (control, leveling, rq1 both axes, rescale three axes, ladder both axes):
+  unchanged since 12-16.
+
+**Replication noise reading: still NOT READ for all families.**
+- MR: std medium_diverse n045 (now EM) and cand large_diverse n03 (EL).
+- PT: cand large_play n03 (EL, running) and the two large_diverse n045 cells (running).
+- NMR: cand large_diverse n045 (running). NMR is read when that cell finishes.
+- ENS_MEAN: the two large_play n03 cells (EL), std large_play n045 (now EM) and std
+  large_diverse n045 (running).
+
+**Box commands** (from `~/iqlpref`, in `pt`):
+1. `git pull --recurse-submodules`
+2. `DRY_RUN=1 ./queues/repl_em_launch.sh`, then `./queues/repl_em_launch.sh`
+3. Optional, read-only, for the cause. Which GPUs ran the two dead runs:
+   `grep -l "434teabp\|oz4vnmav" repl_sweeps/logs/*.log`
+   and the dead runs' own logs:
+   `tail -20 wandb/run-*-434teabp/files/output.log wandb/run-*-oz4vnmav/files/output.log`
+   and the GPUs' error counters:
+   `nvidia-smi -q -d PAGE_RETIREMENT,ROW_REMAPPER,ECC | grep -i "pending\|failure\|uncorr" | sort | uniq -c`
