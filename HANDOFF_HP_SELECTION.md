@@ -33013,3 +33013,33 @@ nine. The 3 new cells take about 11–12 h each, side by side.
 1. `git pull --recurse-submodules`
 2. `DRY_RUN=1 ./queues/repl_el_split.sh`
 3. `./queues/repl_el_split.sh`
+
+### 14.220 Sweep check 2026-12-17 (c): the EL split WORKED; six lanes run; replication 331 of 332 launched, 326 complete; no reading due
+
+**The split (§14.219) on the box:**
+- **EL's cell survived its queue script.** cand_n03_antmaze_large_play_pt (uk2s497h) is at
+  wave 2, seeds 106–110 at 932k–982k of 1M steps, so it ends within about 20 minutes.
+- **The three new lanes run wave 1** (about 53% done):
+
+  | lane | cell | sweep |
+  |---|---|---|
+  | EN | std_n03_antmaze_large_play_ens_mean | 9b9rjlg3 |
+  | EO | cand_n03_antmaze_large_diverse_mr | mj4z96lb |
+  | EP | cand_n03_antmaze_large_play_ens_mean | r5r3e18p |
+
+- **EM** (juuf4lo3, std_n045_antmaze_large_play_ens_mean) has started wave 2. Its second cell,
+  std_n045_antmaze_medium_diverse_mr, is the only replication file not launched yet.
+- 25 runs, median 186k steps/h; no failed runs; no duplicate sweeps.
+- `lane_progress` lists each cell under its old lane as well as its new one (EC / EL, EG / EP,
+  EH / EN, EI / EO and EM), because the files are shared. The counts per file are right.
+
+**Readings.**
+- Replication noise: only NMR is read (§14.218). PT needs EL's cell (about 20 minutes).
+  ENS_MEAN needs EN, EP and EM's first cell. MR needs EO and EM's second cell.
+- Study 1 readouts: unchanged.
+
+**Estimates at today's speed:**
+- EN, EO and EP end in about 8 h.
+- EM ends in about 16 h: about 5.5 h of wave 2, then about 10 h for its second cell.
+- The replication then ends with EM. After that, step 1 (§14.185) can launch on the author's
+  word.
