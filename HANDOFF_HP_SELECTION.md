@@ -33122,3 +33122,94 @@ for the last-ten mean over the final evaluation. This request supplies one.
 - No change to the hyperparameter selection statistic (L10).
 - No change to any registered reading.
 - No new IQL runs. If any run lacks all 200 logged evaluations, list it and skip it.
+
+### 14.222 §14.221 BUILT: the scoring-statistic ablation (extraction, renderer); a TEST RUN on live data; the snapshot to commit waits for EM
+
+**Descriptive only.** No new runs. L10 stays the registered statistic everywhere, hyperparameter
+selection included, and no registered reading changes.
+
+**Files** (the figures pipeline, §14.135):
+- `results/paper/extract_scoring.py` is the only step that reads W&B.
+  - It runs Study 1's collectors unchanged: the anchor, the controls (the shift arms and R, ties
+    and leak-free included), both ladders in both protocols, the sensitivity arm, the rescaling
+    companions, the normalization test and the replication.
+  - While they run, `iql_score.run_curve` is wrapped. The wrapper returns the same value and keeps
+    each curve once by run id, so the cells, audits and hold are the readouts' own.
+  - Per run it keeps evaluations 191–200, the maximum and its position, and the evaluation count.
+    It also freezes Study 1's and the replication's accuracies, which the registered readings
+    need.
+  - Selection grids (seeds 0 and 100) are out: one run per index gives no between-seed spread.
+  - **"The extension" (§14.185 step 1) has not run yet**, so it is not covered. Rerun the
+    extraction once it has.
+- `results/paper/render_scoring.py` never touches W&B. It reads the snapshot and writes
+  `tab_scoring_stats.tex` (item 3), `tab_scoring_noise.tex` (4a–4d), `tab_scoring_rq1.tex` (4e) and
+  `tab_scoring_ptarm.tex` (item 2) to `~/Research/loren/proposal/figures/generated/`
+  (uncommitted). It also writes a copy and `scoring_conditions.csv` (4d per condition) to
+  `results/paper/out/`. It prints every number, the skipped runs, and the 4a–4e sentences.
+- **The rules it keeps:**
+  - within-reward only (each number compares statistics within one reward's runs);
+  - §14.5's reading gate: no-terminals ladder cells and their rescaling companions are used only
+    after the family's registered reading on that ladder, per `rescale_readout.REGISTERED_READ`
+    (Study 1) and `repl_readout.REGISTERED_READ` (replication);
+  - 4e reruns a reading only where it was made;
+  - the hold, and "with terminals" / "without terminals".
+- **Self-tests** (both scripts):
+  - extraction: the wrapper returns the curve unchanged and fetches each run once; held cells
+    are dropped;
+  - rendering: every collector's key is labelled; the per-run quantities on known curves;
+    readiness, the gate and sweep de-duplication; item 3's interval brackets its mean; 4d's
+    ratio; Δ/σ; half-up rounding.
+
+**The test run (2026-12-18, extracted 22:33 UTC; written to the scratchpad, NOT committed).**
+- **Coverage:** 917 cells and 9,069 runs, all with 200 evaluations; 842 usable cells (8,420 runs).
+  - 60 cells were withheld by the gate: the replication's no-terminals noise cells of MR, PT and
+    the ensemble mean, whose readings are not made yet.
+  - 1 cell was not ready: EM's std_n045_antmaze_medium_diverse_mr, seed 110 still running.
+- **The extraction took about 5 h**, not the 1.5 h of a sweep check: it fetches all 9,069 curves.
+  Rendering takes about 4 min (the exact stratified intervals).
+- **Check:** the 4e rerun under L10 reproduces every registered reading exactly: each verdict, and
+  the estimates, intervals and p-values printed by `rq1_readout` and `repl_readout`. For example,
+  Study 1 sparsity MR (a) is +2.12 [+1.35, +2.86], p = 0.031, in both.
+
+**Provisional results (from the test run; final after the re-extraction):**
+
+- **Item 2.** No existing table scores the PT-pipeline arm R by MAX. R, like every readout and the
+  proposal's generated tables, uses L10. Only the MAX-vs-L10 ablation itself (`stat_readout.py`,
+  `benchmark_results.ipynb` chart 4) uses MAX. R under each statistic (medium-diverse, points):
+
+  | family | L10 | LAST | MAX | LAST − L10 [95%] |
+  |---|---|---|---|---|
+  | MR | 53.6 | 50.4 | 67.1 | −3.2 [−6.6, +0.1] |
+  | PT | 46.5 | 44.7 | 60.0 | −1.8 [−4.7, +0.9] |
+  | NMR | 49.5 | 49.4 | 65.0 | −0.1 [−3.9, +3.9] |
+  | ensemble mean | 47.3 | 46.2 | 62.6 | −1.1 [−4.1, +2.0] |
+
+  Every interval includes 0.
+- **Item 3** (32 family × dataset × protocol conditions):
+  - LAST − L10 lies between −1.0 and +0.5 points;
+  - MAX − L10 lies between +9.6 and +24.8 points, and every interval excludes 0.
+  - So LAST and L10 estimate nearly the same quantity, while MAX sits 10–25 points above both.
+- **4a.** Scores drifted by a median of +0.0 points (evaluations 196–200 minus 191–195; IQR −1.6
+  to +1.2). 9% of runs moved by more than 5 points. The median slope is 0.00 points per
+  evaluation, and L10 − LAST averages +0.2 points.
+- **4b.** The variance of the last ten evaluations was a median of 1.01 times the
+  100-episode binomial variance at p = L10. The evaluation noise is essentially episode sampling:
+  LAST carries it from 100 episodes, and L10 averages it over 1,000.
+- **4c.** The pooled lag-1 autocorrelation was −0.05, so the last ten evaluations are effectively
+  independent.
+- **4d.** Over 784 conditions, the between-seed SD(LAST)/SD(L10) had a median of 1.08: the
+  between-seed spread is mostly seed-to-seed, and L10 trims the episode-sampling part.
+- **4e.** Under LAST, the registered (b) interval was a median of 1.03 times as wide as under L10.
+  - **Two verdicts would change under LAST, both borderline under L10:** MR and the ensemble mean
+    on Study 1's sparsity ladder, NOT SENSITIVE under L10 by (a). Their (a) Wilcoxon p falls from
+    0.031 to 0.015 (MR) and from 0.029 to 0.0007 (ensemble mean), so both read SENSITIVE.
+  - **Under MAX, no verdict changes.**
+  - This is descriptive; the registered statistic and readings stay L10.
+
+**Still to do.**
+1. After EM finishes, and once the replication's MR, PT and ensemble-mean noise readings are made
+   (so the gate opens): run `extract_scoring.py` (about 5 h, in the background, not beside a sweep
+   check). Then run `render_scoring.py`, commit `results/paper/snapshot_scoring.json` and
+   `results/paper/out/`, and report the final numbers here.
+2. The author and assistant wire the four tables into the proposal (ml4ai/Research). Captions
+   stay in LaTeX.
