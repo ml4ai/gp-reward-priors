@@ -33312,3 +33312,108 @@ and captions in LaTeX), builds it, and checks the fonts of the compiled paper.
 - The scoring tables (§14.222). They go in the one-column appendix at full width, after the
   re-extraction.
 - Merging Tables 1 and 2. That is the author's decision, after seeing these renders.
+
+### 14.224 §14.223 BUILT: the ICML render target (Figure 1 in layouts A and B, Tables 1–2 one-column); (C) waits for the scoring snapshot
+
+Rendering only. No W&B access, no new runs, and no snapshot changed. Everything is rendered from
+the frozen `results/paper/snapshot_prelim.json`.
+
+**Files.**
+- `results/paper/icml_style.py` (new, shared; reuse it for Table 4, Figure 2 and the appendix):
+  - matplotlib with `text.usetex` and the paper's preamble (`\usepackage[T1]{fontenc}\usepackage{times}`);
+  - type at 7 pt (ticks, legend) and 8 pt (axis labels, panel titles); lines 0.9 pt;
+  - tick numbers set as text, so they are Times;
+  - `save` (no creation date; a 300-dpi PNG beside the PDF);
+  - `pdf_fonts` / `fonts_ok` (parses the font dictionaries with pypdf; the Mac has no `pdffonts`);
+  - `pdf_size`;
+  - `tabular_width`: LaTeX with the paper's `icml2027.sty`, 10-pt Times, `\small` (9 pt); it prints
+    `\wd` of the boxed tabular;
+  - the ICML dataset palette (below). Self-test included.
+- `results/paper/render_prelim.py --target {proposal,icml}` (default `proposal`; not forked).
+  - `icml` writes to `~/Research/loren/icml2027/figures/generated/` (uncommitted there), plus a
+    copy and PNG previews in `results/paper/out/icml/` (committed).
+  - `--selftest` renders both targets.
+
+**Outputs.**
+
+| file | size / width | fonts |
+|---|---|---|
+| `fig_mr_ladder_onecol.pdf` (A) | 3.25 × 3.00 in | NimbusRomNo9L-Regu, Type 1, embedded (FontFile) |
+| `fig_mr_ladder_full.pdf` (B) | 6.75 × 2.60 in | NimbusRomNo9L-Regu, Type 1, embedded (FontFile) |
+| `tab_trivial_onecol.tex` | 262.37 pt under `\small` | TOO WIDE for 234.88 pt, by 27.49 pt |
+| `tab_leak_onecol.tex` | 205.12 pt under `\small` | fits; it keeps its columns (Reward, Index, As run, Leak-free) |
+
+- **Fonts.** Each figure has a single font: Times (URW Nimbus Roman, Type 1, embedded). No Type 3,
+  TrueType or CID font remains. The figures set no math, so no Computer Modern is embedded.
+- **(A) one column, 3.25 × 3.0 in.**
+  - Layout: (a) held-out preference accuracy across the top; below it, (b) score with terminals
+    and (c) score without terminals, side by side with a shared y-axis.
+  - The datasets are lines, one color, marker and line style each, the same in all panels. The
+    shared legend underneath gives MR's no-terminals index, e.g. "large-play (6)".
+  - **At size:** it reads cleanly, with 7–8 pt type, no overlaps, and the four lines separable in
+    every panel.
+- **(B) full width, 6.75 × 2.6 in.** The proposal's layout in one row: (a) accuracy, then (b)–(e)
+  one panel per dataset with the score with terminals (coral, dashed, open markers) and without
+  (teal, solid, filled).
+  - Each panel title carries the no-terminals index in parentheses, e.g. "(c) medium-diverse (7)".
+    The proposal's "(index 7)" did not fit a 1.2-in panel at 8 pt; the caption should say the
+    number is MR's no-terminals normalization index.
+  - One legend row underneath holds the four datasets and the two protocols.
+  - **At size:** it reads cleanly, with panels about 1.2 in wide and nothing overlapping.
+- **No title inside either graphic.** The proposal's suptitles became axis labels ("Accuracy
+  (\%)", "Score (\%)"); "% of episodes reaching the goal" goes in the caption. Panel letters and
+  dataset or protocol titles stay.
+- **The dataset palette, changed for grayscale.** The proposal's dataset colors fail in
+  grayscale: teal, purple and gray all sit at luminance 0.31–0.37. The ICML palette is
+  - medium-play: near-black #222222, circles, solid (luminance 0.13);
+  - medium-diverse: purple #534AB7, squares, dashed (0.35);
+  - large-play: dark gold #B8860B, triangles, dotted (0.53);
+  - large-diverse: light steel #9EB9D4, diamonds, dash-dot (0.71).
+
+  The lines differ in luminance, marker and line style. Coral and teal stay reserved for the two
+  protocols.
+- **(C) is not built yet, but its code is.** `--scoring-snapshot` (default
+  `results/paper/snapshot_scoring.json`) feeds MR on the replication's sparsity ladder, in
+  layout B, from the §14.221 snapshot. The L10 there is the registered score; the units are
+  seeds 101–110 as 1–10; the index is MR's rule-N index 0; the reading is made (§14.201) and the
+  gate is checked.
+  - That snapshot is committed only after the §14.222 re-extraction, so (C) is skipped until then
+    and costs nothing more.
+  - A preview from the uncommitted test snapshot rendered correctly (6.75 × 2.60 in, Type 1 only),
+    and the replication's MR sparsity cells are all complete in it.
+
+**The trivial table does not fit one column (262.37 pt against 234.88 pt).** Measured options,
+for the author to choose; none is applied:
+
+| option | width |
+|---|---|
+| as built (mean ± sd, `\tabcolsep` 6 pt) | 262.37 pt (over by 27.49) |
+| as built, `\tabcolsep` 4 pt | 246.37 pt (over by 11.49) |
+| 1. the sd in `\scriptsize` ($62.3${\scriptsize ± 3.1}) | 240.79 pt (over by 5.91) |
+| 1 with `\tabcolsep` 4 pt | 224.79 pt (fits) |
+| 2. the sd on a second row per reward, `\footnotesize` (±3.1) | 200.65 pt (fits) |
+
+**Verification.**
+- **The proposal target.** Its four tables reproduce the committed files byte for byte (`cmp`),
+  in every run.
+  - The figure is byte-identical in most runs, but matplotlib is not fully byte-stable here: in
+    about one run in six, the constrained layout puts one subfigure's background rectangle at
+    `-0` instead of `0` (three path coordinates). This happened with the unchanged code as well.
+  - So the self-test compares the figure's decompressed drawing commands with `-0` read as `0`,
+    and its fonts. Both match the committed file.
+  - The plotted arrays are unchanged: the proposal figure now records what it plots, which does
+    not change its output.
+- **The self-test** (`render_prelim.py --selftest`) renders both targets and asserts:
+  - the proposal figure matches the committed one;
+  - every array plotted in A and B equals the proposal's (accuracy, score with and without
+    terminals, per dataset; NaN-aware);
+  - all fonts are Type 1 and embedded, and the sizes are exact;
+  - the PNG previews exist;
+  - the one-column trivial table carries the proposal's numbers.
+
+  It passes. `icml_style.py --selftest` also passes (palette steps, the width measure against a
+  100-pt rule, fonts, size).
+
+**Next (the assistant):** wire the files into the paper (`\includegraphics` with no `width=`,
+captions in LaTeX), build it, and check the compiled paper's fonts. Do that after the author picks
+A or B and a trivial-table option. After the re-extraction, rerun `--target icml` to add (C).
