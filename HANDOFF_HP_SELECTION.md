@@ -32919,3 +32919,47 @@ script ran, the check would have refused wrongly.
 1. `git pull --recurse-submodules`
 2. `DRY_RUN=1 ./queues/repl_em_launch.sh` (read its lane table)
 3. `./queues/repl_em_launch.sh`
+
+### 14.218 Sweep check 2026-12-17 (b): NMR's replication NOISE reading MADE, NOT SENSITIVE; EM running; replication 326/332; six lanes idle
+
+**NMR, label noise, replication (registered, §14.5): NOT SENSITIVE**, because (b) does not reject.
+Its last cell (cand large_diverse n045) has finished; the readout reports no audit or incomplete
+note for NMR. The usable variants are medium_play, medium_diverse and large_play; large_diverse is
+excluded by usability, as on sparsity.
+- Manipulation check, slope of A: pooled +0.606 [+0.523, +0.686], p = 3.6e-12 (n 39, 1 zero).
+  REJECTS, so the noise ladder does degrade NMR's labels as intended.
+- (a) Candidate slope of S: pooled +0.611 [+0.489, +0.721], p = 1.9e-9. REJECTS: without
+  terminals, NMR's policy score falls as the noise rises.
+- (b) Candidate − standard slope: pooled −0.052 [−0.163, +0.053], p = 0.78. Does NOT reject.
+  medium_play +0.086 and medium_diverse +0.205, both with intervals crossing 0; large_play −0.445
+  [−0.503, −0.386], where the candidate falls LESS than the standard protocol.
+- (c) Family − zero and family − mean-constant: +0.331, p = 9.3e-10. Both REJECT.
+- This matches Study 1's NMR noise verdict (NOT SENSITIVE, (b)).
+- `REGISTERED_READ["noise"] = {"NMR"}` in `results/repl_readout.py`. The full output is in
+  `results/repl_rq1n_readout_latest.txt` (it fills in as the other families are read).
+- The ladder-level line reads "OPEN, 1 of 4 families read". The stricter §14.70 line, superseded by
+  §14.106, already prints REFUTED from NMR alone; it is reported beside, as before.
+
+**Waiting:**
+- PT: cand large_play n03 (EL, wave 2 running). Its large_diverse n045 cells have finished.
+- MR: std medium_diverse n045 (EM's second cell) and cand large_diverse n03 (EL).
+- ENS_MEAN: std large_play n045 (EM, wave 1 running) and the two large_play n03 cells (EL).
+
+**Status.**
+- **Replication: 328 of 332 files launched, 326 complete; no failed runs.**
+- **EM** is running its first cell, sweep juuf4lo3, wave 1.
+- **EL** is on its first cell, uk2s497h, wave 2.
+- Only these 2 lanes run (10 runs, median 175k steps/h); every original lane EA–EI has finished
+  its queue. Six lanes' worth of GPU time is idle, besides C-lite.
+- Estimates at today's speed: EM ends in about 22 h. EL's current cell ends in about 5.5 h, and
+  its other 3 cells take about 34 h more, one after another.
+- Study 1 readouts: unchanged.
+
+**Open (the author to decide): what to do with the idle lanes.** Step 1 (§14.185), and after it the
+positive control, wait for the whole replication, which ends with EL in about 40 h.
+- One option is starting step 1 now, beside EL and EM: five lanes in all, under the nine-lane
+  load. That amends §14.185's "after the replication" and needs `addsel_launch.sh`'s replication
+  check relaxed.
+- The other is splitting EL's 3 queued cells onto their own lanes, so the replication ends in
+  about 12 h. That needs EL's queue script stopped after its current cell, as with EJ (§14.199).
+- Neither is done yet.
