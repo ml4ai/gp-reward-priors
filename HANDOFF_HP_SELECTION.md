@@ -32963,3 +32963,53 @@ positive control, wait for the whole replication, which ends with EL in about 40
 - The other is splitting EL's 3 queued cells onto their own lanes, so the replication ends in
   about 12 h. That needs EL's queue script stopped after its current cell, as with EJ (§14.199).
 - Neither is done yet.
+
+### 14.219 EL split (the author's choice, §14.218): its 3 unstarted cells get a lane each, EN / EO / EP
+
+**The decision.** §14.218 asked what to do with the six idle lanes. The author chose to split EL, so
+the replication ends in about 12 h instead of about 40 h. Step 1 (§14.185) keeps its registered
+place after the replication; the positive control follows step 1.
+
+**`queues/repl_el_split.sh`** (checks first; changes nothing on any failure):
+1. **Stops EL's queue script only.** It is recognized by its four cells in order. EL's running cell,
+   cand_n03_antmaze_large_play_pt (sweep uk2s497h, wave 2), is not touched: its `launch.sh` and
+   agents run to the end, as EJ's did when its queue script was stopped (§14.199).
+2. **Launches the 3 unstarted cells**, one lane each, as fresh sweeps of the unchanged files (§14.73):
+
+   | lane | cell |
+   |---|---|
+   | EN | std_n03_antmaze_large_play_ens_mean |
+   | EO | cand_n03_antmaze_large_diverse_mr |
+   | EP | cand_n03_antmaze_large_play_ens_mean |
+
+   Each goes on a free lane's GPU list, 20 s apart.
+
+**How it chooses lanes.** A lane is busy if a running queue script or a running sweep `launch.sh`
+uses its GPU list, or if C-lite runs on it. The `launch.sh` rule is what keeps EL's lane held once
+its queue script stops. It is all read from the running processes.
+
+**Other checks:**
+- EL's first cell has a running `launch.sh`;
+- none of the 3 cells runs already or is queued by any other queue;
+- no EN / EO / EP log exists, and each queue validates.
+
+The dry run prints the lane table and the plan.
+
+**After it:** six lanes run (EL's last cell, EM, C-lite, EN, EO, EP), within the replication's
+nine. The 3 new cells take about 11–12 h each, side by side.
+
+**Files.**
+- `queues/repl_E{N,O,P}.txt`: one cell each.
+- `queues/repl_EL.txt`: trimmed to its running cell, with its original order recorded in its
+  header, so `lane_progress.py` counts each cell once.
+
+**Tested** (bash 3 harness on simulated process lists, the patterns only; the script needs bash 4):
+- EL's queue is found exactly once;
+- its cell's `launch.sh` holds its lane after the queue stops;
+- EM's lane and C-lite's are seen;
+- a cell listed by another queue is caught.
+
+**Box commands** (from `~/iqlpref`, in `pt`):
+1. `git pull --recurse-submodules`
+2. `DRY_RUN=1 ./queues/repl_el_split.sh`
+3. `./queues/repl_el_split.sh`
