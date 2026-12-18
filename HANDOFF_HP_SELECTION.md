@@ -33043,3 +33043,82 @@ nine. The 3 new cells take about 11–12 h each, side by side.
 - EM ends in about 16 h: about 5.5 h of wave 2, then about 10 h for its second cell.
 - The replication then ends with EM. After that, step 1 (§14.185) can launch on the author's
   word.
+
+### 14.221 Scoring statistic: add the final evaluation to the max-vs-last-ten ablation, and measure why the last-ten mean beats the final evaluation (author request, 2026-12-17)
+
+**Why.** The PT work does not score a run by its maximum evaluation. The author and the
+assistant read PT's released code (github.com/csmile-1006/PreferenceTransformer, main
+branch) on 2026-12-17:
+- `evaluation.py` returns the 100-episode mean at each evaluation step.
+- `train_offline.py` logs every evaluation and takes no maximum.
+- `visualize.py` averages each seed's curve across seeds at each step (sample SD), then
+  prints `mean ± std` at the **last** step (line 172, `yy_mean[-1]`, rolling window 1).
+
+So PT's reference statistic is each run's **final evaluation**. The PT paper says only that
+it follows IQL's evaluation settings. The proposal's departures table, Data and Methods,
+and Research Questions now say this (Research commit ac03d7e). We already argue for the
+last-ten mean over the maximum (biased upward, spike-driven, needs online checkpoint
+selection; see the stage-4 noise analysis and §4.3.107). We have no measured argument yet
+for the last-ten mean over the final evaluation. This request supplies one.
+
+**Request. Descriptive only. No new training, and no change to any registered statistic.**
+
+1. **Three statistics per run.** For every IQL run of Study 1, compute three statistics from
+   the 200 logged evaluations:
+   - **L10**, the mean of evaluations 191–200 (primary, unchanged);
+   - **MAX**, the maximum over all 200;
+   - **LAST**, evaluation 200 alone.
+
+   Study 1's runs include the original ladders (seeds 1–10), the replication (seeds 100–110),
+   the extension, and the normalization test.
+2. **The PT-pipeline reference arm.** This is the reward-shift ablation's arm that runs "PT's
+   protocol as its released code runs it". If any table scores it by MAX, rescore it by LAST
+   and keep MAX as a secondary column. Say which statistic every existing table used.
+3. **Extend the existing MAX-vs-L10 ablation to all three statistics.** Use the same format
+   as the other ablations: exact paired 95% intervals, no test. Report it by family ×
+   dataset × protocol (with and without terminals).
+4. **The evidence for L10 over LAST.** The argument we want to make is this. Once training
+   has plateaued, LAST and L10 estimate the same quantity, the policy's end-of-training
+   success rate. L10 averages over 10 checkpoints and 1,000 episodes instead of one
+   checkpoint and 100, so it is less noisy without being biased. Please measure:
+   - **a. Drift (is L10 biased relative to LAST?).** For each run, compute the mean of
+     evaluations 196–200 minus the mean of 191–195, and the OLS slope over 191–200 in points
+     per evaluation. Summarize both by family × dataset × protocol (median, IQR, share of runs
+     with |difference| > 5 points). If they are centered near zero, the last 50,000 steps are
+     a plateau and L10 targets the same quantity as LAST. Also report the mean of L10 − LAST
+     per condition.
+   - **b. Where the noise comes from.** For each run, compute the SD of evaluations
+     191–200. Compare it with the binomial episode-sampling SD, √(p(1−p)/100) × 100, at
+     p = L10/100.
+     - The ratio of observed to binomial variance shows checkpoint-to-checkpoint policy
+       variation beyond episode sampling.
+     - LAST carries that variation in full, and L10 averages it.
+     - Report the median ratio by condition.
+   - **c. Lag-1 autocorrelation** of successive evaluations within 191–200, pooled by
+     condition. This tells us how many effectively independent checkpoints L10 averages. If
+     the autocorrelation is high, L10's gain over LAST is smaller than ten checkpoints would
+     suggest.
+   - **d. Between-seed spread.** For each condition (family × dataset × ladder level ×
+     protocol), compute the SD across seeds of LAST, L10 and MAX, and the ratio
+     SD(LAST)/SD(L10). This ratio is the practical payoff: a smaller between-seed SD means
+     tighter paired intervals for the same number of seeds.
+   - **e. Effect on the comparisons.**
+     - For the registered RQ1 contrasts (the sensitivity test's paired differences along
+       each ladder), report the point estimates and 95% interval widths under each
+       statistic.
+     - Give Δ/σ in the same format as the earlier MAX-vs-L10 noise table (the
+       "max over evals (primary)" table near the stage-4 noise analysis).
+     - Say whether any family's verdict would differ under LAST or MAX. This is descriptive,
+       since the registered statistic stays L10.
+
+**Output.**
+- A results subsection here with one generated table for item 3 and one for items 4a–4d,
+  following the figures pipeline (Python-written `.tex` in `figures/generated/`).
+- One plain sentence per item 4a–4e that the proposal and dissertation can cite.
+  For example: "Over the last ten evaluations, scores drifted by a median of X points, and
+  the final evaluation's between-seed SD was Y times the last-ten mean's."
+
+**Not requested.**
+- No change to the hyperparameter selection statistic (L10).
+- No change to any registered reading.
+- No new IQL runs. If any run lacks all 200 logged evaluations, list it and skip it.
