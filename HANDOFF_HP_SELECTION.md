@@ -33417,3 +33417,22 @@ for the author to choose; none is applied:
 **Next (the assistant):** wire the files into the paper (`\includegraphics` with no `width=`,
 captions in LaTeX), build it, and check the compiled paper's fonts. Do that after the author picks
 A or B and a trivial-table option. After the re-extraction, rerun `--target icml` to add (C).
+
+### 14.225 Figure 1: layout A chosen (author, 2026-12-18) and wired into the ICML paper
+
+- **Decision:** Figure 1 is layout A, `fig_mr_ladder_onecol.pdf`, one column, 3.25 × 3.0 in.
+  Layout B stays rendered but unused. The trivial-table option (§14.224's five measured widths)
+  is still open.
+- **Wired** into `~/Research/loren/icml2027/sections/01-introduction.tex`:
+  - `\includegraphics` with no `width=`, so the figure is set at its native size;
+  - the caption lives in LaTeX, adapted from the proposal's to three panels and the legend's
+    indices (no AI note in the caption: the paper's AI-use statement covers it);
+  - `\label{fig:mr-ladder}`.
+- **Placement.** Declared before the first paragraph, the `[t]` float landed above the abstract,
+  so it is declared inside P1. It now sits at the top of page 1's right column. It may move once
+  the abstract is written; WRITING_PLAN allows page 1 or 2.
+- **Build:** latexmk clean, no overfull boxes.
+- **The compiled paper's fonts:** 4 fonts, all Type 1 and embedded: NimbusRomNo9L-Regu, -Medi,
+  -ReguItal and NimbusMonL-Regu.
+- **Not committed in ml4ai/Research:** the section edit and `figures/generated/` (the four ICML
+  outputs) wait for the author's word.
