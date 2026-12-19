@@ -33476,3 +33476,61 @@ The readout has no audit or incomplete notes.
 - **§14.221's final extraction.** Its conditions are met: EM is done and every replication reading
   is made. It takes about 5 h, read-only on W&B.
 - **§14.223's layout (C)** follows from that extraction.
+
+### 14.227 §14.221 FINAL: the scoring-statistic ablation on the complete data; Figure 1's replication layout (C) rendered
+
+**The snapshot.** `results/paper/snapshot_scoring.json` (committed) was extracted at
+2026-12-19T05:01:45Z from a clean iqlpref commit (75ea09e), after the replication finished and
+every replication reading was made.
+- 917 cells and 9,070 runs, all with 200 evaluations: the test run's 9,069 plus EM's last seed.
+- 903 usable cells (9,030 runs). The gate withheld none, and none is unready.
+- The renders went to `~/Research/loren/proposal/figures/generated/` (uncommitted there) and to
+  `results/paper/out/` (committed, `scoring_conditions.csv` included).
+
+**Check:** the 4e reruns under L10 reproduce every registered reading. That includes the
+replication's noise reading (§14.226): MR (b) p = 5.5e-5, PT (b) p = 0.037, ensemble mean (b)
+p = 0.060. The Study 1 and replication-sparsity rows are identical to the test run's (§14.222).
+
+**Final results (points, ×100).**
+- **Item 2, the PT-pipeline arm R** (medium-diverse): unchanged from §14.222. LAST − L10 is −3.2,
+  −1.8, −0.1 and −1.1 (MR, PT, NMR, ensemble mean); every interval includes 0.
+- **Item 3** (32 family × dataset × protocol conditions):
+  - LAST − L10 lies between −1.05 and +0.51;
+  - MAX − L10 lies between +9.1 and +24.3, and all 32 intervals exclude 0.
+- **The citable sentences:**
+  - **4a.** "Over the last ten evaluations, scores drifted by a median of +0.0 points (second half
+    minus first half; IQR −1.6 to +1.0); 8% of runs moved by more than 5 points, and the last-ten
+    mean sat on average +0.2 points from the final evaluation." The median slope is 0.00 points
+    per evaluation.
+  - **4b.** "The variance of a run's last ten evaluations was a median of 1.01 times the variance
+    that sampling 100 episodes alone would give, so the evaluation-to-evaluation noise is
+    essentially episode sampling, which the final evaluation carries from 100 episodes and the
+    last-ten mean averages over 1,000."
+  - **4c.** "Successive evaluations had a pooled lag-1 autocorrelation of −0.05, so the last ten
+    evaluations are effectively independent."
+  - **4d.** "Across seeds, the final evaluation's standard deviation was a median of 1.08 times the
+    last-ten mean's (845 conditions)."
+  - **4e.** "Scored by the final evaluation, the registered comparison (b)'s 95% interval was a
+    median of 1.03 times as wide as under the last-ten mean." Descriptively, four verdicts would
+    change. Every one is borderline under L10, with p between 0.029 and 0.060:
+
+    | ladder | family | L10 | changes under | the test that moves |
+    |---|---|---|---|---|
+    | Study 1 sparsity | MR | NOT SENSITIVE (a) | LAST → SENSITIVE | (a) p 0.031 → 0.015 |
+    | Study 1 sparsity | ensemble mean | NOT SENSITIVE (a) | LAST → SENSITIVE | (a) p 0.029 → 0.0007 |
+    | replication noise | PT | NOT SENSITIVE (b) | MAX → SENSITIVE | (b) p 0.037 → 0.0004 |
+    | replication noise | ensemble mean | NOT SENSITIVE (b) | MAX → SENSITIVE | (b) p 0.060 → 0.0001 |
+
+    No verdict moves from SENSITIVE to NOT SENSITIVE under either statistic. Under LAST,
+    replication PT's (b) p is 0.030 and the ensemble mean's 0.154, so both stay NOT SENSITIVE.
+  - The registered statistic and every registered reading stay L10.
+
+**Figure 1, layout (C)** (`fig_mr_ladder_repl_full.pdf`: MR on the replication's sparsity ladder,
+6.75 × 2.60 in, Type 1 only).
+- Rendered from this snapshot into the ICML `figures/generated/` and `results/paper/out/icml/`.
+- **One fix:** the accuracy panel's fixed 70–97 range clipped the replication's large-diverse
+  point at 16 pairs (66.9%). The lower limit now drops in steps of 5 only when a point falls below
+  70, so (C) runs 65–97.
+- A and B are byte-identical to before (Study 1's lowest accuracy is 73.9%), and the
+  `render_prelim.py` self-test passes.
+- (C) is not wired into the paper. Figure 1 is A (§14.225).
