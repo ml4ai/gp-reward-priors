@@ -33436,3 +33436,43 @@ A or B and a trivial-table option. After the re-extraction, rerun `--target icml
   -ReguItal and NimbusMonL-Regu.
 - **Not committed in ml4ai/Research:** the section edit and `figures/generated/` (the four ICML
   outputs) wait for the author's word.
+
+### 14.226 Sweep check 2026-12-18: THE REPLICATION IS COMPLETE (332/332); its NOISE reading MADE for all four families: PARTIAL SUPPORT
+
+**The replication is complete: 332 of 332 files, every cell complete, no failed runs.** EL, EM, EN,
+EO and EP all finished. Nothing runs on the box; the speed rule has nothing to check.
+
+**The replication's registered noise reading (§14.5).** Every family is read. Usable variants are
+medium_play, medium_diverse and large_play; large_diverse is excluded by usability, as before.
+The readout has no audit or incomplete notes.
+
+| family | manipulation (A slope) | (a) candidate slope | (b) candidate − standard | (c) − zero | verdict |
+|---|---|---|---|---|---|
+| MR | +0.660, p 9.1e-13 | +0.680 [+0.611, +0.744], p 2.3e-8 | +0.564 [+0.451, +0.670], p 5.5e-5 | +0.340, p 9.3e-10 | **SENSITIVE** |
+| PT | +0.767, p 9.1e-13 | +0.370 [+0.251, +0.492], p 7.1e-7 | +0.300 [+0.139, +0.462], **p 0.037** | +0.223, p 4.7e-9 | **NOT SENSITIVE** ((b)) |
+| NMR (§14.218) | +0.606, p 3.6e-12 | +0.611 [+0.489, +0.721], p 1.9e-9 | −0.052 [−0.163, +0.053], p 0.78 | +0.331, p 9.3e-10 | **NOT SENSITIVE** ((b)) |
+| ensemble mean | +0.773, p 9.1e-13 | +0.514 [+0.435, +0.592], p 9.3e-10 | +0.177 [+0.054, +0.300], **p 0.060** | +0.276, p 9.3e-10 | **NOT SENSITIVE** ((b)) |
+
+- **The ladder:** PARTIAL SUPPORT (4 of 4 read; MR SENSITIVE; PT, NMR and the ensemble mean NOT
+  SENSITIVE, each by (b)). The stricter §14.70 line, reported beside: REFUTED.
+- **PT and the ensemble mean fail (b) on the one-sided Wilcoxon, though their exact intervals
+  exclude 0.** The same pattern decided MR and the ensemble mean on Study 1's sparsity ladder.
+  - Per dataset, (b) is positive on medium_play and medium_diverse and negative on large_play,
+    for PT, NMR and the ensemble mean alike. MR's large_play (b) is negative too: −0.184.
+- **Against Study 1's noise reading** (within each family; §14.143 and before): MR moves from NOT
+  SENSITIVE (b) to SENSITIVE. PT moves from SENSITIVE to NOT SENSITIVE (b). NMR stays NOT
+  SENSITIVE (b). The ensemble mean was NOT SENSITIVE by (a) and (b), and is now NOT SENSITIVE by
+  (b) only.
+- **Records:**
+  - `REGISTERED_READ["noise"]` is now all four (`results/repl_readout.py`);
+  - `results/repl_rq1n_readout_latest.txt` holds the full reading;
+  - the gate now opens every replication cell to the notebooks and to §14.221's renderer.
+
+**Study 1 readouts:** unchanged.
+
+**Unblocked:**
+- **§14.185 step 1.** `queues/addsel_launch.sh` will now pass its replication check. It launches
+  on the author's word: `DRY_RUN=1 ./queues/addsel_launch.sh`, then `./queues/addsel_launch.sh`.
+- **§14.221's final extraction.** Its conditions are met: EM is done and every replication reading
+  is made. It takes about 5 h, read-only on W&B.
+- **§14.223's layout (C)** follows from that extraction.
