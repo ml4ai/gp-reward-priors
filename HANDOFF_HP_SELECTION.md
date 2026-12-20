@@ -33890,3 +33890,25 @@ and the positive control share the lanes FB and FC free.
   - measure their accuracy (`rq1_accuracy.py measure --goalprog`, CPU);
   - run the 72 IQL cells.
 - **The open decision:** whether the control or the 2 × 2's XG–XI gets the lanes FB and FC free.
+
+### 14.236 The rest of the 2 × 2 takes the freed lanes, before the positive control (author, 2026-12-20); a waiter starts XG–XI
+
+- **Decision:** XG, XH and XI (115 cells, 1,150 runs) start as lanes free. The positive control's
+  GPU work (270 reward models, then 72 IQL cells) waits until lanes are free after that.
+- **Which lanes free:** step 1's FB and FC (FA's place is held by C-lite), then C-lite's when it
+  finishes.
+- **`queues/leak2x2_waiter.sh`** watches every 5 minutes.
+  - It counts lanes in use as the launchers do: queue scripts, plus one while C-lite runs.
+  - When fewer than nine are in use, it starts the next of XG, XH, XI through
+    `leak2x2_launch.sh`, so every launcher check runs again for that lane.
+  - It stops, and never retries, if the launcher refuses a lane for any reason other than
+    capacity.
+  - Its dry run counts the lanes and dry-runs the launcher's file, model and queue checks for each
+    pending lane, setting capacity aside.
+  - Its log is `leak2x2_waiter.log`.
+- **Box commands** (from `~/iqlpref`, in `pt`):
+  1. `git pull --recurse-submodules`
+  2. `DRY_RUN=1 ./queues/leak2x2_waiter.sh`
+  3. `./queues/leak2x2_waiter.sh`
+- **Timing.** Each lane holds about 38 cells, about 18 days once started. The 2 × 2 ends with its
+  last lane to start, about 18 days after C-lite finishes.
