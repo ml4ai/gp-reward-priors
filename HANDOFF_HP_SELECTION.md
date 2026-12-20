@@ -33834,3 +33834,43 @@ nine lanes: step 1's three and the 2 × 2's six.
 **Study 1 readouts:** unchanged. **Replication:** complete; nothing due.
 
 **C-lite:** no process ran at the 2 × 2's launch. The author will ask for its analysis next.
+
+### 14.234 C-lite NEVER RAN: all four arms failed at start on 2026-12-16 (optbnn not importable); fixed; rerun on FA's freed lane
+
+**What happened.** C-lite's waiter started it on 2026-12-16 at 23:37 (box time). All four arms
+(`base`, `burnin4`, `nmeas0`, `nugget10`) exited at once with `ModuleNotFoundError: No module named
+'optbnn'`. Only MR's reference measurement (`meas/mr.json`) was written. No BNN was trained, so
+there is nothing to analyse yet. The author found it on 2026-12-20, when asked for the analysis.
+
+**The cause (my error in building C-lite, §14.177).**
+- The BNN trainer does `sys.path.insert(0, abspath(".."))` and then `chdir("..")`. That assumes
+  it starts inside `scripts_bnn/`.
+- `train_rewards.sh` runs it from the submodule root and makes it work by exporting
+  `PYTHONPATH=<submodule root>` (its line 92).
+- `calibration_clite.py run` ran the trainer from the same root but without that variable, so
+  `..` pointed at `~/iqlpref`, which holds no `optbnn`. The launcher's location was not the
+  problem; its environment was.
+
+**The fix.** `calibration_clite.run_env` builds `train_rewards.sh`'s environment:
+- the submodule root first on `PYTHONPATH`;
+- `OMP_NUM_THREADS`, `MKL_NUM_THREADS` and `OPENBLAS_NUM_THREADS` defaulting to 2, and
+  `OMP_WAIT_POLICY` to PASSIVE (as defaults, so an explicit value wins). The base arm must match
+  the production run's thread count to reproduce its chains.
+- A restarted arm's old `FAILED` marker is moved aside to `FAILED.prev`.
+- The self-test passes, and `optbnn` imports with that `PYTHONPATH` (checked here).
+
+**The rerun.**
+- FA (step 1) has finished, so its lane is free. C-lite takes that lane's place on the first
+  four of FA's GPUs (0 1 2 3).
+- The box goes to nine lanes: FB, FC, XA–XF and C-lite. The launchers count a running C-lite
+  (§14.232).
+- Box commands (from `~/iqlpref`, in `pt`):
+  1. `git pull --recurse-submodules`
+  2. `nohup python results/calibration_clite.py run --gpus 0 1 2 3 > clite_run.log 2>&1 &`
+  3. after about a minute, `tail -5 exp/calibration_clite/base/train.log` (it should show
+     training, not a traceback)
+- When it ends (each arm writes `DONE`; `clite_run.log` ends with the measurements), copy
+  `exp/calibration_clite/meas/` here and run `analyse` (§14.177's reading guide).
+
+**Knock-on.** Study 2's BNN options (a) and (b), which wait on C-lite, wait for this rerun. XG–XI
+and the positive control share the lanes FB and FC free.
