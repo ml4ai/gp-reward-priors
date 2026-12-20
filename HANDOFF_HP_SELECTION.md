@@ -33912,3 +33912,37 @@ and the positive control share the lanes FB and FC free.
   3. `./queues/leak2x2_waiter.sh`
 - **Timing.** Each lane holds about 38 cells, about 18 days once started. The 2 × 2 ends with its
   last lane to start, about 18 days after C-lite finishes.
+
+### 14.237 Paper timing: read the 2 × 2 early on the usable datasets, and give ETAs (author request, 2026-12-20)
+
+**Why.** The ICML abstract is due 2027-01-14 and the paper 2027-01-22 (AOE). Per §14.236, the
+2 × 2 ends about 18 days after C-lite finishes, and C-lite's runtime is not stated. Some facts
+make an early reading possible:
+- The paper's go / no-go fact (§14.228, §14.229) is pooled over the replication's usable datasets:
+  medium_play, medium_diverse and large_play. large_diverse is excluded by usability.
+- §14.230 queued large_diverse last in every lane, about 4.6 days of tail.
+
+**Request.**
+1. **ETAs at every sweep check.** For each 2 × 2 lane (XA–XI), give:
+   - (a) when its last usable-dataset cell should finish;
+   - (b) when the lane should end.
+
+   Also give C-lite's expected finish, and the start of the positive control's GPU work
+   (270 reward models, then 72 IQL cells) and its expected end, under the current order.
+   State plainly whether the positive control can finish before 2027-01-22.
+2. **An early reading.** Build item 2's readout (§14.230, "not built yet") so that it runs as
+   soon as every usable-dataset cell of the 2 × 2 is complete, before the large_diverse
+   tails finish.
+   - Report the go / no-go fact then, labeled as the three-dataset reading: whether index 7
+     with terminals flattens PT's and NMR's slopes, pooled and per dataset, with intervals.
+   - Generate its two tables (one per ladder) at that point.
+   - Add the large_diverse cells descriptively when they finish, marked excluded by
+     usability as in the replication.
+3. **The date.** Estimate when that early reading will be possible, given the lanes' current
+   progress and C-lite.
+
+**Not requested.**
+- No change to the lane order, C-lite, or the positive control's place in the queue.
+- No cells are dropped.
+- If moving something would bring the early reading forward by more than two days, describe
+  it as an option. Do not do it.
