@@ -33592,3 +33592,131 @@ and reward models.
 - One plain sentence per item that the ICML paper can cite.
 - A first-line summary saying whether index 7 with terminals flattens PT's and NMR's
   slopes. That is the paper's go or no-go fact.
+
+### 14.229 §14.228 items 1 and 3 DONE (offline); item 2 designed and costed (AUTHOR TO DECIDE); item 4 proposed
+
+**First line (the go / no-go fact): not yet known.** Whether index 7 with terminals flattens PT's
+and NMR's slopes needs the item 2 runs, which are not launched.
+
+**Item 1: the with-terminals slopes** (`results/paper/render_terminals.py`; descriptive).
+- **Source:** the committed scoring snapshot, whose L10 is the registered score. The script
+  rebuilds the replication's cells as `repl_readout` does and reruns §14.5's reading with
+  `rq1_readout`'s own code. It reports each unit's with-terminals slope (`S_std`, which the
+  reading already computes) beside (a) and (b).
+  - Intervals: exact stratified, pooled over the usable datasets; exact 10-seed intervals per
+    dataset. large_diverse is shown, marked excluded.
+  - The script asserts that its pooled (a) and (b) equal the registered reading's. They do.
+- **Outputs:** `tab_terminals_slopes.tex` and `tab_terminals_lplay.tex`, in the ICML
+  `figures/generated/` (uncommitted) and in `results/paper/out/icml/`.
+- **Pooled slopes (positive = falls as the data degrades):**
+
+  | ladder | family | with terminals | without (a) | (b) |
+  |---|---|---|---|---|
+  | sparsity | MR | +0.025 [+0.014, +0.038] | +0.043 [+0.032, +0.054] | +0.018 [+0.005, +0.031] |
+  | sparsity | PT | +0.067 [+0.053, +0.081] | +0.045 [+0.032, +0.059] | −0.022 [−0.042, −0.002] |
+  | sparsity | NMR | +0.055 [+0.042, +0.067] | +0.047 [+0.035, +0.059] | −0.008 [−0.020, +0.005] |
+  | sparsity | ensemble mean | −0.006 [−0.015, +0.003] | +0.030 [+0.016, +0.043] | +0.036 [+0.019, +0.052] |
+  | noise | MR | +0.117 [+0.021, +0.227] | +0.680 [+0.611, +0.744] | +0.563 [+0.451, +0.670] |
+  | noise | PT | +0.070 [−0.021, +0.161] | +0.370 [+0.251, +0.492] | +0.300 [+0.139, +0.462] |
+  | noise | NMR | +0.663 [+0.499, +0.819] | +0.611 [+0.489, +0.721] | −0.052 [−0.163, +0.053] |
+  | noise | ensemble mean | +0.337 [+0.234, +0.434] | +0.514 [+0.435, +0.592] | +0.177 [+0.054, +0.300] |
+
+- **Sentence:** "On the replication's leak-free protocol, the with-terminals arm's pooled
+  degradation slope was positive with an interval excluding 0 for MR, PT and NMR on sparsity and
+  for MR, NMR and the ensemble mean on noise; it included 0 for the ensemble mean on sparsity
+  (−0.006) and PT on noise (+0.070)."
+- **Against §14.228's premise:**
+  - PT and NMR do register sparsity with terminals (+0.067, +0.055), and NMR registers noise
+    (+0.663).
+  - **But MR does too on sparsity (+0.025) and noise (+0.117), and the ensemble mean on noise
+    (+0.337).** PT with terminals on noise does not (its interval includes 0).
+  - So the split is not cleanly Markovian versus non-Markovian. What separates the families is
+    (b), the without − with difference.
+
+**Item 3: large-play.** (b) is negative for all 8 family × ladder pairs. Its interval excludes 0
+in 7 of them; MR on sparsity is −0.019 [−0.045, +0.005].
+
+| ladder | family | with | without | (b) |
+|---|---|---|---|---|
+| sparsity | MR | +0.034 | +0.015 | −0.019 |
+| sparsity | PT | +0.063 | +0.008 | −0.055 |
+| sparsity | NMR | +0.046 | +0.001 | −0.045 |
+| sparsity | ensemble mean | +0.037 | +0.010 | −0.028 |
+| noise | MR | +0.301 | +0.117 | −0.184 |
+| noise | PT | +0.454 | +0.084 | −0.369 |
+| noise | NMR | +0.671 | +0.226 | −0.445 |
+| noise | ensemble mean | +0.504 | +0.146 | −0.358 |
+
+- **Sentence:** "On large-play, removing the terminals lowered the degradation slope for every
+  family on both ladders. Large-play is also the one dataset whose labels favour shortest-path
+  progress in discordant pairs (0.536, against 0.33 or less elsewhere; §14.212). No explanation
+  is claimed."
+
+**Item 2: the 2 × 2, designed and costed. Nothing is built or launched.**
+- **An index-7 cell** is the replication's own cell file with two parameters changed:
+  `normalize_reward` 7 and `return_range_split` "terminals". iql_eval's index 7 is PT's
+  normalization (`train_offline.py` 76–81, then −1): subtract min_ret / trajectory length,
+  divide by the return range, multiply by 1,000, subtract 1. "terminals" computes the return
+  ranges from trajectories cut at the terminals. `drop_terminals` already zeroes the terminals
+  AFTER normalizing, so the no-terminals × index-7 cell carries the leak, as Study 1's did.
+- **Open choice: the shift (`gauge_reward`).** Rule-N cells use the default `max0`.
+  - **Recommended: keep `max0`.** Then only the normalization differs from rule N, which is what
+    Study 1's original cells (indices 6 and 7 with `max0`) did.
+  - The alternative is `none`, as PT's code and the shift arm's R cell do. That changes two
+    things at once.
+- **The references.** The replication has only no-terminals task, zero and mean cells, and no
+  motion heuristic. Every 2 × 2 cell therefore needs new reference runs:
+  - task at index 7, both protocols;
+  - task with terminals at its rule index;
+  - zero with terminals;
+  - the motion heuristic at both indices and both protocols.
+  - The zero reward cannot run at index 7: a constant reward has a zero return range, so it
+    divides by zero. Zero is index-free and serves both normalization columns.
+- **Run counts** (10 seeds per cell). Every rule-N learned cell exists; index 7 needs its own.
+
+  | option | learned index-7 runs | new reference runs | total |
+  |---|---|---|---|
+  | (i) every level (9 per family × dataset), 4 datasets | 2,880 | 320 | **3,200** |
+  | (i), 3 usable datasets | 2,160 | 240 | **2,400** |
+  | (ii) endpoints (full, r16, n045), 4 datasets | 960 | 320 | **1,280** |
+  | (ii), 3 usable datasets | 720 | 240 | **960** |
+
+- **Cost.** At the replication's measured rate (about 45 concurrent runs at about 175k steps/h,
+  so about 5.7 h per 1M-step run, about 7.9 runs per box-hour):
+
+  | option | box wall-clock | GPU-hours (6 GPUs) |
+  |---|---|---|
+  | (i), 4 datasets | about 17 days | about 2,430 |
+  | (i), 3 datasets | about 12.7 days | about 1,820 |
+  | (ii), 4 datasets | about 6.8 days | about 970 |
+  | (ii), 3 datasets | about 5.1 days | about 730 |
+
+  - The ensemble mean's runs label slower (about 980 snapshots each), so these are lower bounds.
+  - Option (ii) gives an endpoint difference instead of a slope.
+- **The box's queue:**
+  - step 1 runs now (3 lanes, 75 runs);
+  - the positive control (72 cells, 720 runs, about 4 days at nine lanes) is registered to follow
+    step 1;
+  - the 2 × 2 would follow or share lanes, by the author's order.
+- **Launch only on the author's word.** Needed first: the option, the datasets, the shift, and the
+  order against the positive control. Then the files, queues and a checking launcher can be built
+  like `goalprog.py`'s.
+
+**Item 4: proposed diagnostics** (nothing run; both read-only on the existing replication models,
+on the box, CPU or a single GPU):
+1. **The reward's spread along the ladder.** For each family × dataset × level (endpoints are
+   enough), label the dataset as IQL does, after the gauge. Measure the reward's SD across
+   transitions and the share of its variance between versus within trajectories. If the
+   Markovian families' fields flatten with degradation while PT's and NMR's keep their spread,
+   that would fit the item 1 pattern. Cost is minutes per model for MR, PT and NMR; the
+   ensemble mean is about 980 checkpoints per model, so sample its snapshots.
+2. **What the reward tracks: goal progress versus time.** Per transition:
+   - the Spearman correlation of the learned reward with shortest-path progress, using
+     `label_goal_info.py`'s functions;
+   - for PT and NMR, the reward's dependence on the position inside the window and the episode
+     (a non-Markovian reward can encode time; compare the PT_TIMEONLY control).
+
+   Both along the ladder.
+
+**Next:** the author's decision on item 2; on approval, build the 2 × 2's files and generated
+tables (one per ladder).
