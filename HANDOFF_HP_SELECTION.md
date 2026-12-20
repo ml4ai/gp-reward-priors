@@ -33874,3 +33874,19 @@ there is nothing to analyse yet. The author found it on 2026-12-20, when asked f
 
 **Knock-on.** Study 2's BNN options (a) and (b), which wait on C-lite, wait for this rerun. XG–XI
 and the positive control share the lanes FB and FC free.
+
+### 14.235 The positive control's labels are written and checked (2026-12-20)
+
+- `results/goalprog_labels.py --check` on the box gave **0 problems across all 150 files**:
+  medium_play, medium_diverse and large_play; seeds 101–110; train, val, test, and the r64 and r16
+  subsets.
+  - Every file equals its source except for the labels.
+  - Every label follows the shortest-path rule, with equal progress keeping the human label.
+- **The files were already there.** Today's `--write` reported "exists" for each, so an earlier
+  `--write` (after §14.214 or §14.215 listed it) had written them. The dry run cannot write: the
+  script writes only under `--write`. The check makes their origin moot.
+- **Positive control, what is left:**
+  - train the 270 reward models (GPUs);
+  - measure their accuracy (`rq1_accuracy.py measure --goalprog`, CPU);
+  - run the 72 IQL cells.
+- **The open decision:** whether the control or the 2 × 2's XG–XI gets the lanes FB and FC free.
