@@ -33784,3 +33784,19 @@ the four cells' slopes per family, the index-7 − rule-N difference with termin
   1. `git pull --recurse-submodules`
   2. `DRY_RUN=1 LANES="XA XB XC XD XE XF" ./queues/leak2x2_launch.sh`
   3. the same without `DRY_RUN=1`
+
+### 14.232 Both lane launchers now count C-lite (author's catch, 2026-12-19)
+
+- **The gap:** `leak2x2_launch.sh` and `goalprog_launch.sh` (§14.230–§14.231) counted only
+  `stage4_queue.sh` scripts toward the nine-lane limit. C-lite runs as `calibration_clite.py run`
+  on four GPUs of the lane it took. Its design (§14.164) treats it as one lane of load, so the
+  count missed it. With step 1's three lanes and C-lite running, "six now" would have made ten.
+- **The fix:** both launchers add one lane while a `calibration_clite.py run` process exists, and
+  the dry run prints "C-lite: 1" or "C-lite: 0".
+  - While C-lite runs, the 2 × 2 can start **five** lanes now (XA–XE), not six.
+  - Whatever is left starts as step 1's lanes or C-lite free.
+- **Box commands** (from `~/iqlpref`, in `pt`):
+  1. `git pull --recurse-submodules`
+  2. `DRY_RUN=1 LANES="XA XB XC XD XE XF" ./queues/leak2x2_launch.sh`. If it reports C-lite: 1,
+     it refuses six; rerun with `LANES="XA XB XC XD XE"`.
+  3. the same without `DRY_RUN=1`
