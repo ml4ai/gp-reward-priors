@@ -33946,3 +33946,115 @@ make an early reading possible:
 - No cells are dropped.
 - If moving something would bring the early reading forward by more than two days, describe
   it as an option. Do not do it.
+
+### 14.239 DRAFT registration text for Study 2's BNN, options (a) and (c) (assistant, 2026-12-20; NOT REGISTERED until the author adopts it)
+
+**First, a correction to my own recommendation (§14.238 chat, 2026-12-20).** I had recommended
+(a) "at the source": sweep the nugget in the BNN's seed-100 selection. C-lite's own logged values
+show the registered selection objective would reject that.
+
+| C-lite arm (medium_diverse, seed 1, 8 chains) | CVaR CE at 0.75 (the selection metric, §3.2.1) | predictive CE | gate 2: centred loc sd median ≤ 0.155 |
+|---|---|---|---|
+| base | 0.393 | 0.294 | 0.146 (passes) |
+| burnin4 | 0.387 | 0.294 | 0.172 |
+| nugget × 10 | **0.445** (worse) | 0.210 (better) | 0.183 (fails) |
+| n_meas 0 | **2.813** (far worse) | 0.203 | 0.443 (fails) |
+
+- Relaxing the prior calibrates the predictive but widens the posterior. That enlarges the
+  deployed reward's conservative penalty, so the method's own objective, the deployed CVaR reward
+  (§3.2.1), gets worse.
+- The under-scaling and the conservative objective are two sides of one trade-off. Fixing the
+  scale at the source would trade the method's objective for the predictive's calibration.
+- Caveats: one seed and one variant; 8 chains against production's 128 (gate 4's ESS is not
+  comparable at 8 chains, so it is left out above).
+
+**Revised recommendation:** (c) as the essential change, and (a) as a reporting-only temperature.
+H3 under (c) is exactly invariant to the logits' scale, so the under-scaling no longer touches the
+gate. The deployed reward, its selection and its IQL use stay Study 1's.
+
+---
+
+**DRAFT (c) — H3 for Study 2.** Re-registered before any Study 2 BNN model exists. It replaces
+§13.10's statistic for Study 2 only; Study 1's gate and its verdicts (§13.10.1) stand unchanged.
+
+> **Falsifier (unchanged):** "uncertainty uninformative about error."
+>
+> **Statistic: the margin-adjusted AUROC.** For each BNN model, on its own seed's validation
+> split (the base file, as §13.10):
+> - margin m_i = |mean over draws of Φ₁ − Φ₂|; uncertainty u_i, either the spread (sd over draws
+>   of Φ₁ − Φ₂) or the penalty (mean − CVaR, as §13.10 defines it);
+> - fit, **without the labels**, the least-squares line log u_i = α + β log m_i over the model's
+>   pairs, and take the residual r_i. Pairs with m_i = 0 are excluded and counted;
+> - error: the label prefers the segment that the mean logit difference does not (the plug-in
+>   sign; it agreed with §13.10's predictive error on 99.8–100% of pairs at Study 1's anchor);
+> - the statistic is the AUROC with which r_i separates the wrong pairs from the right ones
+>   (0.5 = uninformative).
+>
+> **Which uncertainty:** both the spread and the penalty must pass, as §13.10.
+>
+> **Pass:** the exact 95% seed-bootstrap interval of the mean AUROC (§12.5's enumeration) lies
+> entirely above 0.5, as §13.10.
+>
+> **Unit:** variant × level, as §13.10, over Study 2's evaluation seeds. §13.10's UNDEFINED rule
+> applies (a model with no wrong pair, or no right pair).
+>
+> **Reported, not gated:**
+> - §13.10's raw AUROCs, for comparability with Study 1;
+> - the AUROC of 1 / m_i alone, which is the mean's own information about error;
+> - accuracy, predictive CE, ECE and the reliability table.
+>
+> **Why:**
+> - §13.10.1's post-hoc diagnostic found the raw spread scale-confounded: it rises with the
+>   margin (Spearman +0.38 to +0.57), and the margin predicts errors. That inverted every raw
+>   AUROC.
+> - The residual asks what H3 means: does the posterior's uncertainty carry information about
+>   error **beyond its own mean**?
+> - It is **exactly invariant to a common rescaling of the logits.** Scaling by c shifts log u and
+>   log m by log c, and the fitted line absorbs the shift. So the BNN's under-scaling (§14.98,
+>   §14.238), or any temperature, cannot move it.
+>
+> **Tool and self-test, before any Study 2 model is read:** a `calibration_gate.py` mode with:
+> - invariance to logit scaling;
+> - AUROC against brute force;
+> - synthetic informative, uninformative and inverted-by-scale cases;
+> - the exclusion and UNDEFINED rules.
+
+*Choices left to the author inside (c):*
+1. Adjust the penalty too, as drafted, or keep the penalty's AUROC unadjusted (it is the quantity
+   IQL consumes, and it was informative on three variants at Study 1's anchor).
+2. Residual adjustment, as drafted, or stratified within margin bins. Bins are sparse here: about
+   10 errors per seed.
+
+---
+
+**DRAFT (a) — calibration of Study 2's BNN predictive.**
+
+> **No change to the prior, the sampler, the selection or the deployed reward.**
+> - Study 2's BNN is selected at seed 100 by Study 1's procedure (§3.2.1's objective, gates and
+>   stopping rule; `n_meas` and `map_amp2` pinned as round 3 pinned them).
+> - The deployed CVaR reward that IQL consumes is untouched.
+>
+> **The predictive's calibration is reported with a leave-one-seed-out temperature:**
+> - for each variant × level and each seed s, fit one temperature T on the other seeds'
+>   validation pairs, by minimising the predictive CE of σ(d / T), and apply it to seed s;
+> - report ECE, CE and the reliability table both raw and temperature-scaled.
+>
+> The temperature is **reporting only**: it is never applied to the deployed reward or to any IQL
+> run. Under (c) the H3 statistic is invariant to it.
+>
+> **Why:**
+> - C-lite (§14.238) placed the under-scaling in the functional prior as a whole.
+> - Relaxing the prior worsens the registered objective (the table above).
+> - §14.98 showed that a leave-one-seed-out temperature corrects the BNN's reported calibration
+>   (ECE 0.08–0.12 → 0.02–0.03).
+> - The temperature is post hoc, and is disclosed as such.
+
+*The alternative, not recommended:* pin the nugget at × 10 for Study 2 (`map_sig_n2` 0.01).
+- It is a method change.
+- On C-lite's probe it roughly halves the scale gap (T 0.42 → 0.76) and improves the predictive
+  CE.
+- But it worsens the registered objective (CVaR CE at 0.75: 0.393 → 0.445) and fails selection
+  gate 2.
+
+**Not covered:** (b), the richer prior. It is a separate method question that C-lite does not
+address.
