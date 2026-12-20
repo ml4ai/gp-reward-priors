@@ -34058,3 +34058,26 @@ gate. The deployed reward, its selection and its IQL use stay Study 1's.
 
 **Not covered:** (b), the richer prior. It is a separate method question that C-lite does not
 address.
+
+### 14.240 REGISTERED (author, 2026-12-20): §14.239's drafts (a) and (c) adopted as written, for Study 2's BNN
+
+**Adopted:** the author's word, "Adopt as drafted," on 2026-12-20. This is before any Study 2 BNN
+model exists and before the BNN's seed-100 selection.
+- **(c) H3 for Study 2 = the margin-adjusted AUROC** (§14.239's text). The two choices inside (c)
+  are fixed as drafted:
+  - **both** the spread and the penalty are margin-adjusted;
+  - the adjustment is the **label-free log–log residual**, not margin bins.
+  Pass, unit and the UNDEFINED rule are §13.10's. Study 1's gate and its verdicts (§13.10.1) are
+  unchanged.
+- **(a) No change to the prior, the sampler, the selection (§3.2.1, round-3 pins) or the deployed
+  reward.** The predictive's calibration is reported raw and with a leave-one-seed-out temperature
+  (reporting only; never applied to the deployed reward or to IQL).
+- **(b)** is not adopted; it stays open as a separate method question.
+
+**Still to do before any Study 2 BNN model is read** (§14.239): the `calibration_gate.py` mode for
+(c) and its self-test (invariance to logit scale, AUROC against brute force, synthetic
+informative / uninformative / inverted-by-scale cases, the exclusion and UNDEFINED rules), and the
+temperature report for (a).
+
+**The order after C-lite (§14.164) moves on:** with (a) and (c) decided, the next step in that
+thread is the BNN's seed-100 selection, on the author's word and when the box has room.
