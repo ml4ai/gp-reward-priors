@@ -1,0 +1,17 @@
+BNN H3 CALIBRATION, C-LITE (handoff §14.177; scoped hold exception; post hoc, descriptive)
+medium_diverse, seed 1, 8 chains per arm; the same validation pairs in every arm; MR = the anchor MR model
+  check: base's 8 chains vs the production run's chains 0-7 (stage B), max |difference| 0.00e+00
+
+  arm       change                          acc      T     CE  |d|/|d_MR|: whole  positional  within-cell
+  base      none (production)             0.897  0.417  0.278               0.28        0.29        0.28
+  burnin4   num_burn_in_steps 80000       0.907  0.431  0.280               0.29        0.30        0.28
+  nmeas0    n_meas 0                      0.916  1.735  0.218               1.41        1.20        1.43
+  nugget10  map_sig_n2 0.01               0.907  0.764  0.191               0.57        0.53        0.55
+
+  each arm against base (median |d_arm| / |d_base| over the same pairs):  whole  positional  within-cell
+  burnin4                                                       1.02        1.00        1.02
+  nmeas0                                                        5.17        4.01        5.15
+  nugget10                                                      2.01        1.72        1.99
+
+  reading guide (§14.177, fixed before the runs; a lift = a ratio of 1.25 or more):
+    n_meas 0 lifts both parts: the FUNCTIONAL PRIOR as a whole holds the logits down
