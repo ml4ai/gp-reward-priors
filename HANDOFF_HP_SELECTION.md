@@ -33800,3 +33800,37 @@ the four cells' slopes per family, the index-7 − rule-N difference with termin
   2. `DRY_RUN=1 LANES="XA XB XC XD XE XF" ./queues/leak2x2_launch.sh`. If it reports C-lite: 1,
      it refuses six; rerun with `LANES="XA XB XC XD XE"`.
   3. the same without `DRY_RUN=1`
+
+### 14.233 Sweep check 2026-12-19: step 1 at 10/15; the 2 × 2's six lanes started; W&B's listing SKIPPED two sweeps (fixed: read twice); no reading due
+
+**Step 1 (§14.185):** 10 of 15 sweeps complete, no failed runs.
+- FA is done (5/5: hopper ×3, walker2d task and zero).
+- FB is at 3/5, running mean_lift_mh (hxphymgs, about 120k of 1M).
+- FC is at 2/5, running task_square_mh (59exmfy0, about 750k).
+- Robomimic runs at 120–146k steps/h. That is below the AntMaze 157.5k floor, but the floor is
+  AntMaze's; robomimic's rollouts are slower per evaluation.
+- The four step-1 sweeps show in `register` as "matches 0 spec entries", as expected: step 1 is
+  not in phase2's spec.
+
+**The 2 × 2 (§14.230–§14.232):** the author launched XA–XF; the dry run reported C-lite: 0. Their
+first six sweeps were created 02:45–02:47 UTC (2v3aszed, 8b63awc7, 9pyb3tek, 02kieoqe, ajwm1nm0,
+5xbqspmi). The check started earlier, so their runs show from the next check. The box now runs
+nine lanes: step 1's three and the 2 × 2's six.
+
+**A W&B listing fault, now fixed.**
+- **What happened:** this check showed the replication at 331 of 332 files, and `repl_readout
+  status` lost two cells, std_full and cand_full medium_play NMR. Both sweeps exist and are
+  intact: h7h91p6h and q4y37y5t, FINISHED, 10/10 each.
+- **The cause:** W&B pages the sweep listing, and sweeps created during it (step 1 moving on, the
+  2 × 2's launch at 02:45 UTC during the status listing) push others past a page boundary. §14.73
+  saw the duplicate form of this fault; this is the skip form.
+- **No result was affected:** a skipped cell reads as absent (NOT READ), never as wrong numbers.
+  The replication is complete (332/332), and its readings (§14.201, §14.226) stand.
+- **The fix:** `phase2_sweeps.iql_sweeps` and `results/lane_progress.py` now read the listing
+  twice. The second pass yields only what the first missed, and duplicates still count once.
+  - Tested on a simulated listing (skip and duplicate); the `phase2_sweeps` self-test passes.
+  - Each collector's listing now takes about twice as long.
+
+**Study 1 readouts:** unchanged. **Replication:** complete; nothing due.
+
+**C-lite:** no process ran at the 2 × 2's launch. The author will ask for its analysis next.
