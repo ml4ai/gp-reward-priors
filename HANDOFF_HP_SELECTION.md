@@ -33534,3 +33534,61 @@ p = 0.060. The Study 1 and replication-sparsity rows are identical to the test r
 - A and B are byte-identical to before (Study 1's lowest accuracy is 73.9%), and the
   `render_prelim.py` self-test passes.
 - (C) is not wired into the paper. Figure 1 is A (§14.225).
+
+### 14.228 What removing the terminals did, family by family, and the terminals versus the normalization leak: descriptive request (author, 2026-12-19)
+
+**Why.** The replication's registered readings are complete (§14.201 sparsity, §14.226 noise).
+- **(a) and (c) hold for every family on both ladders.** Under the leak-free protocol without
+  terminals, every family's score falls with degradation and stays above the trivial
+  references.
+- **(b) rejects only for MR** (both ladders) **and the averaging MR ensemble** (sparsity).
+- The implied with-terminals slopes, (a) − (b), suggest that PT and NMR already register
+  degradation **with** terminals once the leak is gone:
+  - sparsity: PT about +0.067, NMR about +0.055;
+  - noise: NMR about +0.66.
+- The original Study 1, whose per-family selection picked the leaking indices 6 and 7 on
+  three datasets, read all four families NOT SENSITIVE on sparsity.
+
+The hypothesis for the ICML paper is that the normalization leak, not the terminals alone,
+explains the original insensitivity, and that the terminals matter mainly for the
+Markovian families. Comparing the two studies confounds seeds, hyperparameter selection
+and normalization. This request separates the two channels on the replication's own seeds
+and reward models.
+
+**Descriptive only.** No registered reading changes. Nothing is called a test.
+
+1. **With-terminals slopes, reported directly.**
+   - For each family and each ladder (sparsity and noise), report the with-terminals arm's
+     slope in the same units as §14.5's (a), with exact stratified 95% intervals.
+   - Give it pooled and per dataset (medium_play, medium_diverse, large_play; large_diverse
+     shown but marked excluded).
+   - Put it in one table beside the candidate slope (a) and (b). No new runs.
+2. **The 2×2: terminals {with, without} × normalization {rule N (index 0), PT's index 7}.**
+   - Use the replication's seeds 101–110 and its trained reward models.
+   - Compute index 7 exactly as PT's released code does: `train_offline.py` lines 76–81, with
+     return ranges from trajectories cut at the terminals, then −1 at line 119.
+   - In the without-terminals × index-7 cell, clear the terminals **after** normalizing, as
+     the original protocol did, so the leak is present.
+   - Rule-N cells already exist. Index-7 cells need new IQL runs.
+   - **Before launching, give the run count and GPU-hours for two options:**
+     - (i) both ladders at every level;
+     - (ii) both ladders at the endpoints only, full data and the sparsest or noisiest
+       level, which gives an endpoint difference instead of a slope.
+   - Include the references (task, zero, movement heuristic) in every cell.
+   - Launch only on the author's word.
+3. **The large-play sign flip.** In every family, (b) is negative on large_play on both
+   ladders. Show large_play's with- and without-terminals slopes per family. Note the
+   §14.212 result beside them: large-play is the one dataset whose labels carry goal
+   information. Descriptive. No explanation is claimed.
+4. **Optional, propose only.** Suggest one or two cheap diagnostics of why the
+   non-Markovian families (PT, NMR) respond with terminals and the Markovian ones (MR,
+   averaging ensemble) do not. One example is how the learned reward's spread across
+   states changes along the ladder, per family. Do not run anything without the author's
+   approval.
+
+**Output.**
+- Generated tables through the figures pipeline: item 1 in one table, item 2 in one table
+  per ladder.
+- One plain sentence per item that the ICML paper can cite.
+- A first-line summary saying whether index 7 with terminals flattens PT's and NMR's
+  slopes. That is the paper's go or no-go fact.
