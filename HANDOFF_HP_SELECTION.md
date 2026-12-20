@@ -33720,3 +33720,51 @@ on the box, CPU or a single GPU):
 
 **Next:** the author's decision on item 2; on approval, build the 2 × 2's files and generated
 tables (one per ladder).
+
+### 14.230 The 2 × 2 (§14.228 item 2): option (i) chosen (author, 2026-12-19); files, queues and launcher BUILT; not launched
+
+**Correction to §14.229's counts (my error).** Each family × dataset has **10** distinct ladder
+levels, not 9: full, r128–r16 and n01–n045. The replication's 332 files (4 × 4 × 10 × 2 + 12
+references) confirm it. Corrected costs:
+
+| option | learned index-7 runs | references | total | box time | GPU-hours |
+|---|---|---|---|---|---|
+| **(i), 4 datasets (built)** | 3,200 | 320 | **3,520** | about 18.6 days | about 2,670 |
+| (i), 3 usable datasets | 2,400 | 240 | 2,640 | about 14 days | about 2,000 |
+
+Option (ii) was right as written (3 levels).
+
+**Built** (`leak2x2.py`; self-test passes):
+- `leak2x2_sweeps/`: 352 files (3,520 runs) plus `launch.sh`.
+  - 320 learned index-7 cells. Each is the replication's own cell with exactly
+    `normalize_reward` 0 → 7 and `return_range_split` length → terminals; `write` refuses any
+    other difference.
+  - 32 references:
+    - task at index 7, both protocols (8);
+    - task with terminals at rule N's index 1 (4);
+    - zero with terminals (4);
+    - the motion heuristic at indices 0 and 7, both protocols (16).
+  - The shift stays `max0`, as recommended in §14.229; the author did not object.
+  - Every new file sets `return_range_split` explicitly, so no existing spec entry can match it.
+- `queues/leak2x2_X{A..I}.txt`: 38–40 cells each, on the replication lanes' GPU lists. The
+  references come first, the other datasets' cells next, and **large_diverse last in every lane**.
+  Dropping large_diverse (880 runs, about 4.6 days) therefore means stopping each lane's tail.
+- `queues/leak2x2_launch.sh` (on the author's word). It checks first and changes nothing if a
+  check fails:
+  - running queue scripts (any family) plus the lanes asked for must not exceed nine. With step
+    1's three lanes running, up to six can start now (`LANES="XA ... XF"`), and the rest later;
+  - no replication lane runs, and the asked-for lanes neither run nor have logs;
+  - every file has the LEAK2X2 mark, and every queue validates;
+  - every reward model each cell reads exists (`best_model.pt`, seeds 101–110).
+
+**The order against the positive control** (registered after step 1) is open: the author decides
+which goes first, or how to share the nine lanes.
+
+**Not built yet:** item 2's readout and its two generated tables (one per ladder). They will hold
+the four cells' slopes per family, the index-7 − rule-N difference with terminals for PT and NMR
+(the go / no-go fact), and the references. They will be built while the runs go.
+
+**Box commands, when the author says go** (from `~/iqlpref`, in `pt`):
+1. `git pull --recurse-submodules`
+2. `DRY_RUN=1 LANES="XA XB XC XD XE XF" ./queues/leak2x2_launch.sh`
+3. The same without `DRY_RUN=1`. Start XG–XI the same way once step 1's lanes finish.
