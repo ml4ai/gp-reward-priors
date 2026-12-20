@@ -33768,3 +33768,19 @@ the four cells' slopes per family, the index-7 − rule-N difference with termin
 1. `git pull --recurse-submodules`
 2. `DRY_RUN=1 LANES="XA XB XC XD XE XF" ./queues/leak2x2_launch.sh`
 3. The same without `DRY_RUN=1`. Start XG–XI the same way once step 1's lanes finish.
+
+### 14.231 The 2 × 2 starts now on six lanes (author, 2026-12-19); the positive control's launcher gets the nine-lane check
+
+- **Decision:** the 2 × 2 (§14.230) starts now on XA–XF, beside step 1's three lanes, nine in all.
+  XG–XI start as lanes free.
+- **Consequence for the positive control** (registered after step 1): when step 1 ends, the 2 × 2
+  still holds six lanes, so the control can take only the three lanes step 1 frees. The author
+  chooses between that and starting XG–XI.
+- **Fix:** `queues/goalprog_launch.sh` used to start all nine of its lanes without counting what
+  runs. It now refuses when running queue scripts plus the lanes asked for exceed nine, and
+  `LANES="GA GB GC"` starts a subset. Its other checks are unchanged (no replication or step-1
+  lane, 270 models, files, no logs).
+- **Box commands** (from `~/iqlpref`, in `pt`):
+  1. `git pull --recurse-submodules`
+  2. `DRY_RUN=1 LANES="XA XB XC XD XE XF" ./queues/leak2x2_launch.sh`
+  3. the same without `DRY_RUN=1`
