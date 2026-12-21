@@ -35031,3 +35031,126 @@ indices, and a without-terminals 6 or 7 is marked leaky. Points, medium-diverse 
 The without-terminals shift and ties contrasts on medium-diverse therefore ran at a leaking index for
 MR, PT and the ensemble, and so did every family's large-play ties contrast. This is marked in the
 table.
+
+### 14.258 §14.255 items 2 and 5 done; item 1 waits on one read-only box command; item 3 needs a W&B listing (the author's word)
+
+**Item 5: the checkpoint split on the noise ladder.**
+- **Source:** `results/paper/render_sensitivity.py`, which never touches W&B. It reads the
+  committed `snapshot_scoring.json` and takes its cells from the `std_sens`/`cand_sens` groups
+  (n01o–n045o). The full-data point is shared with the primary arm.
+- **Asserted:** the primary arm's pooled (a) and (b), rebuilt, equal the registered noise
+  reading's intervals and p-values for all three families. Each family's verdict on (a), (b) and
+  (c) also equals its registered verdict.
+- **Table:** `tab_app_sensitivity.tex`, **408.93 pt**.
+
+The medium-play slopes, in points per 10% flipped (positive = falls), paired by seed, with exact
+95% intervals:
+
+| family | test | corrupted split | clean split | clean − corrupted | pooled p, corrupted → clean |
+|---|---|---|---|---|---|
+| MR | (a) | +13.1 [+11.5, +14.8] | +14.4 [+12.4, +16.3] | +1.3 [−0.0, +3.0] | 0.0021 → 0.0021 |
+| MR | (b) | +12.2 [+11.2, +13.3] | +14.6 [+12.5, +16.5] | **+2.4 [+0.8, +4.1]** | 0.2550 → 0.2550 |
+| PT | (a) | +8.1 [+5.3, +10.7] | +8.7 [+6.0, +11.1] | +0.6 [−1.4, +2.3] | <0.0001 → <0.0001 |
+| PT | (b) | +8.5 [+6.4, +10.9] | +8.6 [+6.6, +10.4] | +0.1 [−2.2, +2.0] | 0.0017 → 0.0017 |
+| NMR | (a) | +12.7 [+10.1, +14.7] | +13.0 [+10.8, +15.1] | +0.3 [−1.4, +2.1] | <0.0001 → <0.0001 |
+| NMR | (b) | +4.4 [+0.9, +8.0] | +7.8 [+3.3, +12.3] | +3.4 [−1.8, +8.4] | 0.6125 → 0.4709 |
+
+- **The family-level test with the clean arm swapped in.** Medium-play's units come from the
+  clean arm; the other three datasets and the usability check are unchanged. (c) uses full data
+  only, so it cannot change. The manipulation check is not recomputed, because the clean arm's
+  accuracies are not in the snapshot.
+- **No verdict differs:** MR NOT SENSITIVE, PT SENSITIVE, NMR NOT SENSITIVE, under either split.
+- The pooled estimates move (MR (b) 0.191 → 0.251; NMR (b) −0.018 → 0.067, in score per unit
+  flip fraction). MR's and PT's p-values do not move, because medium-play's units hold the top
+  ranks under both arms.
+- **Citable:**
+  - "Selecting checkpoints on a clean held-out split instead of the noisy one changes no
+    verdict."
+  - "On medium-play, the clean split's slopes are within 3.4 points per 10% flipped of the
+    pre-specified ones. Only MR's candidate − standard difference moves by more than its
+    interval: +2.4 points per 10% flipped [+0.8, +4.1], toward more sensitivity."
+
+**Item 2: the search spaces, the ensemble and the IQL settings (facts, from source).**
+- **Reward-model selection** (`scripts_{mr,pt,nmr}/sweep_antmaze_<v>_<fam>_antmaze_eval[_repl].yaml`):
+  - W&B Bayesian search, at most **130 trials** per family and dataset, the same cap for every
+    family.
+  - It stops when the best so far has not improved for **15 consecutive trials**
+    (`check_sweep_convergence.py`).
+  - It minimizes the validation loss at the checkpoint the test split selects
+    (`eval_loss_at_selected`). Each trial trains for 5,000 epochs.
+- **The ranges are identical on all four datasets, and in the original study and the
+  replication.** The two lineages differ only in the selection seed (0 vs 100). Checked by
+  parsing all 24 files.
+
+| family | searched | range | scale |
+|---|---|---|---|
+| MR | width | 2^4–2^7 (16–128) | log2, integer exponent |
+| MR | depth | 1–4 | integer |
+| MR | learning rate | 1e-5–1e-2 | log-uniform |
+| PT | embedding dim | 2^3–2^5 (8–32) | log2, integer exponent |
+| PT | head dim | 2^3–2^5 | log2, integer exponent |
+| PT | layers | 1–4 | integer |
+| PT | learning rate | 1e-5–1e-2 | log-uniform |
+| NMR | embedding dim | 2^4–2^7 (16–128) | log2, integer exponent |
+| NMR | learning rate | 1e-5–1e-2 | log-uniform |
+
+- **The averaging MR ensemble:**
+  - **Confirmed: it uses MR's own models, so MR's selected configuration per dataset.** All 165
+    ensemble-mean sweep files set `reward_model_root` to the `_mr_` root, `mr_alpha` 0.0 (the
+    plain mean), `mr_burn_in` 100 and `centre_draws` true. No file deviates.
+  - **Snapshot schedule:** MR training keeps a checkpoint every 5 epochs (`eval_every: 5`, all
+    8 MR configs), for epochs 0–5,000 (`range(epochs + 1)`, no early stop). The burn-in drops
+    epochs below 100.
+  - So **981 snapshots are averaged** (epochs 100, 105, …, 5,000). Each snapshot's reward is
+    centred to mean zero over the dataset before averaging. (§14.69 said "~980".)
+- **IQL settings: confirmed from source.**
+  - The four `configs/offline/iql/antmaze/*_v2.yaml` all set: expectile 0.9, β 10, discount
+    0.99, batch 256, actor, Q and V learning rates 3e-4, target rate 0.005, 1M steps, an
+    evaluation every 5,000 steps on 100 episodes, state normalization on, and a stochastic
+    policy.
+  - All **1,484** IQL sweep files in the repo load one of these configs (AntMaze), and **none
+    overrides any of these keys**. The remaining 15 files are the locomotion and robomimic
+    alignment checks, on their own configs.
+  - The configs' history: the last change to these keys was 2025-10-08 (`n_episodes` 500 → 100,
+    before any evaluation-lineage sweep). The later change, 2025-11-05, is `normalize_reward`
+    only, which every sweep sets itself.
+  - **Not checked:** the logged config of each W&B run. That needs the listing below, and it
+    can ride along with it.
+
+**Item 1: dataset statistics.** Half of it is from local files:
+- **Pairs:** 1,000 per dataset.
+- **Ties:** 488 / 288 / 637 / 266.
+- **Non-tie pairs:** 512 / 712 / 363 / 734. These equal `tab_app_labels`, and each `_pref_nt`
+  file's size.
+- **Tie-free splits per seed** (train / validation / test): 358/77/77, 498/107/107, 254/54/55
+  and 514/110/110. They are identical across seeds 0–10. The replication's seeds 101–110 have
+  the same validation sizes; only validation is on the Mac.
+- **From the box record:** transitions 1,000,000 each; terminals 9,787 / 1,959 / 12,517 / 6,189
+  (0.98 / 0.20 / 1.25 / 0.62 %, which equals §14.82's test 1); timeouts 999 each (§13.13.1).
+
+**The rest needs the raw arrays:**
+- terminal runs (count, mean and maximum length);
+- logged episodes;
+- the exact one-step segment count of the terminal-cut split. `leak_measure.txt` gives only
+  shares: 0.94 / 0.18 / 1.16 / 0.55 % of transitions.
+
+`results/dataset_stats.py` (pushed, self-tested, read-only, d4rl only, about a minute) prints
+them as JSON. Box command (untracked output):
+
+    cd ~/iqlpref && git pull -q && OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 python results/dataset_stats.py > exp/dataset_stats.json
+
+Then copy `exp/dataset_stats.json` to the Mac. `tab_app_datasets.tex` gets built from it and the
+local files, with the asserts §14.255 asks for.
+
+**Item 3: compute.**
+- **Hardware, from the record:** 6× NVIDIA RTX A6000 (48 GB), one machine.
+- **Run counts and measured GPU-hours need a W&B listing.** It would be read-only: every run in
+  `IQL-pref` and in the reward-model projects (`MR-training`, `PT-training`, `NMR-training`),
+  with state, sweep, `_runtime` and the IQL config keys above. Each run is filed under the
+  original study, the replication, the 2 × 2 (projected from its file count), the controls and
+  ablations, or selection, by matching sweeps to files exactly, as `phase2_sweeps` does.
+- **Cost:** a full listing of each project, about 30–45 minutes, run after the current sweep
+  check finishes so the two do not compete. It needs the author's word.
+- **A caveat for the paper:** IQL runs share GPUs (several agents per GPU), so a run's
+  wall-clock `_runtime` is not GPU-exclusive time. The table would give run-hours, and
+  GPU-hours as run-hours divided by the measured agents per GPU, marked as an estimate.
