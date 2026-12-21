@@ -34834,3 +34834,45 @@ author, 2026-12-21: allowed in captions and float text when they keep them short
 **Check.** After rendering, grep every ICML-target `.tex` for "Study 1", "S1", "RQ1" and
 "registered" outside comment lines, and report what remains, if anything. Report each
 table's width again if it changed.
+
+### 14.254 §14.253 DONE: the ICML tables use the paper's own labels
+
+**Changed** (rendering only; no number changed): `render_verdicts.py`, `render_appendix.py`,
+`render_terminals_study1.py`, and `render_scoring.py`'s ICML table function only.
+- "Study 1" → "Original" in block headings and column heads, and → "the original study" in keys
+  and footnotes.
+- "S1" → "O" in the one-column Table 3, whose key now reads "O: the original study; R: the
+  replication."
+- "RQ1: …" → "Hypothesis: …" in Table 3's full and appendix variants.
+- No visible "registered" was found in any ICML table.
+
+**The check:** a grep of every ICML-target `.tex` (`results/paper/out/icml/`) for "Study 1", "S1",
+"RQ1" and "registered", outside the comment lines, now finds **nothing**. The paper's captions were
+already relabelled by the writing thread (Research 8371072), and a grep of Sections 4 and 6 and the
+appendix also finds nothing outside comments.
+
+**Unchanged and checked:**
+- **The proposal scoring tables:** all four are byte-identical (`cmp`).
+- **Every self-test passes.** Every assertion still holds: Table 3's verdicts against the registered
+  readouts; `normtest_readout.run`'s whole output; each study's pooled with-terminals slope = (a) −
+  (b).
+
+**Widths.** The longer wording pushed two footnote lines past full width, and each was split into
+two lines:
+
+| table | after the relabel | after the split |
+|---|---|---|
+| `tab_app_normtest.tex` | 512.55 pt | **449.15 pt** |
+| `tab_terminals_study1.tex` | 512.50 pt | **477.27 pt** |
+
+| table | width (unchanged) |
+|---|---|
+| `tab_app_normgrid.tex` | 391.50 pt (was 386.25) |
+| `tab_verdicts_onecol.tex` | 198.50 pt |
+| `tab_verdicts_full.tex` | 449.89 pt |
+| `tab_verdicts_appendix.tex` | 481.37 pt |
+| `tab_scoring_rq1.tex` | 454.13 pt |
+
+**The paper:** rebuilt with the relabelled tables. latexmk clean, no overfull boxes, all fonts Type 1.
+The seven regenerated tables are **not committed** in ml4ai/Research yet; they wait for the author's
+word.
