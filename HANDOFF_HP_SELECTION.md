@@ -34384,3 +34384,67 @@ They equal `phase2_winners.json`, the stage-4 winners each with-terminals cell i
 - **Reads at size:** cleanly. (a)'s SD rows sit right under their means in smaller type; (b)'s two
   rows keep mean ± SD inline. The fifth column of (b) is empty, so (b) reads as four columns under
   (a)'s five.
+
+### 14.245 §14.242 item 4 BUILT: Table 3, the pre-specified verdicts, in three variants; item 8B's grid snapshot extracted
+
+**Table 3** (`results/paper/render_verdicts.py`, never touches W&B).
+- **Source:** it reruns the four registered readings from `snapshot_scoring.json` with
+  `rq1_readout`'s own code (L10; the family-level rule, §14.106). The reruns go through
+  `render_scoring.raw_readings`, now factored out of `render_scoring.readings`; the four committed
+  scoring tables re-render byte for byte.
+- **The assertion:** every verdict, and every check, (a), (b) and (c) estimate and p-value, equals
+  the committed readout outputs: `rq1_readout_latest.txt`, `rq1_readout_noise_latest.txt`,
+  `repl_rq1_readout_latest.txt` and `repl_rq1n_readout_latest.txt`. It passes.
+- **Units** (the `icml_style` helper; §14.243): slopes in points per halving (sparsity) or per 10%
+  flipped (noise), (c) in points. A failing condition (did not reject) is bold, p-value included
+  (`\boldmath`).
+
+| file | width under `\small` | limit | content |
+|---|---|---|---|
+| `tab_verdicts_full.tex` | **449.89 pt** | 487.82 (6.75 in) | per block: the verdict, (a) and (b) with p; the block header gives RQ1's ladder reading and the unit |
+| `tab_verdicts_onecol.tex` | **198.50 pt** | 234.88 (one column) | the verdict only: "S" or the failing condition(s), in bold |
+| `tab_verdicts_appendix.tex` | **481.37 pt** | 487.82 | every check and condition with its exact interval and p, per family, with the verdict |
+
+- The four blocks are Study 1 sparsity, Study 1 noise, replication sparsity and replication noise,
+  with the families as columns. A dagger on the replication blocks marks large-diverse's exclusion
+  by usability.
+- **Reads at size** (typeset with the paper's style and checked by eye):
+  - **Full:** four blocks of three rows, and the bold failing condition stands out.
+  - **One-column:** compact and clear, with a two-line key.
+  - **Appendix:** dense but legible, with the intervals inline.
+- **For the author:** pick the full or the one-column variant for the body.
+
+**The verdicts, as Table 3 prints them** (estimates in points per halving / per 10% flipped):
+
+| block | MR | PT | NMR | ensemble mean |
+|---|---|---|---|---|
+| Study 1, sparsity (refuted) | (a) +2.1, p 0.031 | (b) −0.0, p 0.67 | (b) +0.8, p 0.19 | (a) +1.9, p 0.029 |
+| Study 1, noise (partial support) | (b) +1.9, p 0.25 | sensitive | (b) −0.2, p 0.61 | (a) +2.3, p 0.096; (b) +1.7, p 0.12 |
+| Replication, sparsity (partial support) | sensitive | (b) −2.2, p 0.99 | (b) −0.8, p 0.80 | sensitive |
+| Replication, noise (partial support) | sensitive | (b) +3.0, p 0.037 | (b) −0.5, p 0.78 | (b) +1.8, p 0.060 |
+
+(Each cell gives the failing condition with its estimate and p, or "sensitive".)
+
+**Item 8B, the extraction the author approved.**
+- `results/paper/extract_grids.py` runs `control_readout.collect_grids` unchanged and writes
+  `results/paper/snapshot_grids.json`: 24 seed-0 grids without terminals (MR, PT, NMR, the
+  ensemble mean, the task reward and the motion heuristic, × 4 datasets), extracted 2026-12-21.
+- **One caveat:** its iqlpref commit is marked dirty. Render-side files were edited while it ran
+  (`render_scoring.py`'s refactor, since shown byte-identical; `icml_style.py`'s units helper);
+  the collector it ran was unchanged.
+- **The motion heuristic's grid** (seed 0, points, indices 0–7):
+
+  | dataset | indices 0–7 |
+  |---|---|
+  | medium-play | 1.9, 1.8, 11.9, 12.1, 0.4, 0.2, **31.9, 41.2** |
+  | medium-diverse | 0.6, 0.0, 5.3, 9.4, 0.6, 1.2, **30.4, 33.2** |
+  | large-play | 0.0, 0.0, 0.0, 0.3, 0.0, 0.0, **19.2, 15.0** |
+  | large-diverse | 0.1, 0.0, 0.7, 0.1, 0.0, 0.0, **12.7, 15.0** |
+
+  The leak at 6 and 7 is plain.
+- **No with-terminals grid exists for the heuristic** (§14.245's finding; its index was fixed at 3
+  in advance, §13.14). Item 8B's with-terminals column is that one index, seeds 1–10, from
+  `snapshot_scoring.json`. Filling the other seven would take new runs (not requested).
+- 8B is rendered with the rest of item 8.
+
+**Next:** item 5 (Figure 2), then items 6 and 7.
