@@ -34993,3 +34993,41 @@ it runs at its fixed index 3; without, at its grid winner (7, 7, 6, 7):
 appendix (J, or beside Table 1).
 
 **Next:** items 4 and 1, then 2, 3 and 5.
+
+### 14.257 §14.255 item 4: the other ablations, one generated table (appendix I)
+
+**Table:** `tab_app_ablations.tex`, **461.81 pt** (fits full width). Made by
+`results/paper/render_ablations.py`, which never touches W&B and reads `snapshot_scoring.json`
+(L10 per seed).
+- It uses the readouts' own cell selection: `leveling_readout.cells_for` on medium-diverse, and
+  `control_readout`'s section G pairing on large-play.
+- Contrasts are paired by seed, with exact 95% intervals.
+- **Asserted:** all **27** contrasts equal the committed readouts' printed values, to their three
+  decimals (`leveling_readout_latest.txt`; `control_readout_latest.txt` section G), and every
+  normalization index matches.
+
+**Rows:** the contrasts. **Columns:** MR, PT, NMR and the ensemble. Index rows list each family's
+indices, and a without-terminals 6 or 7 is marked leaky. Points, medium-diverse unless marked:
+
+| contrast | MR | PT | NMR | ensemble |
+|---|---|---|---|---|
+| shift, with terminals (A2 − A1) | −29.3 [−32.8, −26.4] | −16.6 [−22.9, −10.1] | −35.2 [−41.8, −28.4] | −12.2 [−16.6, −7.5] |
+| shift, without (A4 − A3) | +2.1 [−6.3, +12.1] | −1.3 [−6.3, +4.1] | −7.2 [−14.6, −0.1] | +1.6 [−2.8, +6.0] |
+| PT pipeline − ours, with (R − A1) | −11.1 [−16.3, −5.9] | −14.7 [−21.6, −7.4] | −15.6 [−23.8, −8.3] | −20.9 [−24.1, −17.8] |
+| ties, shifted (m-div, B3 − B1) | +0.3 [−3.7, +4.2] | +2.0 [−1.4, +5.3] | −3.6 [−12.6, +7.1] | +2.2 [−2.2, +6.7] |
+| ties, shifted (l-play) | −0.6 [−3.5, +2.2] | +1.3 [−2.2, +5.0] | −0.7 [−4.1, +2.5] | n/a (no ties arm) |
+| ties, unshifted (m-div, B4 − B2) | +1.3 [−2.0, +4.7] | −2.6 [−6.5, +1.4] | **+13.3 [+3.4, +23.4]** | **+4.6 [+2.6, +6.4]** |
+| ties × shift (m-div) | +1.0 [−4.1, +6.8] | −4.7 [−10.7, +1.9] | **+16.9 [+8.0, +26.1]** | +2.4 [−3.3, +7.7] |
+
+**Indices:**
+
+| | MR | PT | NMR | ensemble |
+|---|---|---|---|---|
+| with terminals | 2 | 3 | 2 | 3 |
+| without, medium-diverse | **7** (leaky) | **6** (leaky) | 0 | **7** (leaky) |
+| without, large-play (the ties arm) | **6** | **7** | **6** | n/a |
+| R (PT's pipeline) | 7 | 7 | 7 | 7 |
+
+The without-terminals shift and ties contrasts on medium-diverse therefore ran at a leaking index for
+MR, PT and the ensemble, and so did every family's large-play ties contrast. This is marked in the
+table.
