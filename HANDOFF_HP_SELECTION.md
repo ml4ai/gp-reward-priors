@@ -34361,3 +34361,26 @@ They equal `phase2_winners.json`, the stage-4 winners each with-terminals cell i
   Proposed, not run, for the author's word.
 - **Order** (as requested): items 3, 4 and 5 by 2026-12-28; then 6 and 7; item 2 with the 2 × 2's
   early reading (about 2027-01-05); item 8 by about 2027-01-10.
+
+### 14.244 §14.242 item 3 BUILT: Table 1 merged (one column)
+
+- **File:** `tab_trivial_leak_onecol.tex`, in the ICML `figures/generated/` (uncommitted there) and
+  `results/paper/out/icml/`. It is made by `render_prelim.py --target icml` from the frozen
+  `snapshot_prelim.json`.
+- **Width: 228.57 pt under `\small`, which fits one column (234.88 pt)** with 6.3 pt to spare. It
+  is measured with `tabular_width`, the paper's own style file.
+- **Layout:** one `tabular`, five columns, booktabs. The panel labels are `\multicolumn` lines
+  inside the tabular, and the caption stays in LaTeX.
+  - **(a) "With terminals, full data":** Zero, Constant, Task (−1/step) and MR across m-play,
+    m-div, l-play and l-div. The mean is on one row and the SD on a second row in `\footnotesize`
+    (§14.224's option 2, the author's choice).
+  - **(b) "The leak control: l-div, without terminals, full data":** Motion (index 7, as run
+    13.4 ± 4.0, leak-free 0.1 ± 0.1) and MR (index 6, 11.4 ± 2.9 and 2.4 ± 3.4). Same numbers as
+    §14.86.
+- **Numbers:** identical to `tab_prelim_trivial` and `tab_prelim_leak`. The `render_prelim`
+  self-test now asserts it, and that the table fits. The self-test passes; the proposal outputs are
+  unchanged.
+- **Fonts:** none of its own. The table sets in the paper's Times.
+- **Reads at size:** cleanly. (a)'s SD rows sit right under their means in smaller type; (b)'s two
+  rows keep mean ± SD inline. The fifth column of (b) is empty, so (b) reads as four columns under
+  (a)'s five.
