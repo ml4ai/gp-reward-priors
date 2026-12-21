@@ -34511,3 +34511,50 @@ appendix.
 - item 2 waits for the 2 × 2's early reading (about 2027-01-05);
 - items 6 and 7 are next;
 - item 8 is due by about 2027-01-10 (8B's data is extracted).
+
+### 14.247 §14.242 items 6 and 7 BUILT: the terminals tables in points; the scoring tables at ICML size
+
+**Item 6: `tab_terminals_slopes.tex` and `tab_terminals_lplay.tex` in points** (appendix G;
+`render_terminals.py`).
+- Same content as §14.229, now in the paper's units: points per halving and points per 10%
+  flipped, one decimal, via the `icml_style` helper, with a units footnote.
+- The conversion is applied after the script's own assertion, which still checks the pooled (a)
+  and (b) against the registered reading in raw units.
+- **Widths at full width:** 453.12 pt and 413.34 pt (limit 487.82). Both fit.
+- **Reads at size:** cleanly, five rows per family (pooled, then the four datasets, large-diverse
+  marked excluded).
+- **The pooled with-terminals slopes, in points:**
+  - sparsity: MR +2.5, PT +6.7, NMR +5.5, ensemble −0.6 (interval includes 0);
+  - noise: MR +1.2, PT +0.7 (interval includes 0), NMR +6.6, ensemble +3.4.
+
+**Item 7: `render_scoring.py --target icml`** (appendix H). It writes the four `tab_scoring_*`
+tables to the ICML `figures/generated/` and `results/paper/out/icml/`.
+- **The proposal target reproduces its four committed files byte for byte** (`cmp`; checked twice,
+  after each change).
+- **Units:** the scores were already in points. The RQ1 table's noise slopes (×100 per unit of
+  flip fraction) are rescaled ×0.1 to points per 10% flipped (`icml_units`, tested). Δ/σ and p
+  are unitless.
+- **ICML layouts:** at the proposal's layouts three tables were too wide (512, 633 and 639 pt), so
+  the ICML target uses compact versions.
+  - Family, or study and ladder, as `\multicolumn` block headings instead of columns.
+  - Short dataset and protocol labels.
+  - The RQ1 table's verdict shortened to S or the failing condition(s), and its (b)-width column
+    dropped: the interval shows it.
+  - The RQ1 table's blocks run Study 1 sparsity, Study 1 noise, replication sparsity, replication
+    noise, with the families in Table 3's order.
+  - The proposal's functions are untouched.
+
+| file | width under `\small` (limit 487.82 pt) |
+|---|---|
+| `tab_scoring_stats.tex` | 384.26 |
+| `tab_scoring_noise.tex` | 405.62 |
+| `tab_scoring_rq1.tex` | 454.13 |
+| `tab_scoring_ptarm.tex` | 406.27 |
+
+- **Reads at size** (typeset in the paper's style): dense but clean. The RQ1 table's 48 rows
+  (4 blocks × 4 families × L10 / LAST / MAX) fit one page.
+
+**Status of §14.242:**
+- items 1, 3, 4, 5, 6 and 7 are done;
+- item 2 waits for the 2 × 2's early reading (about 2027-01-05);
+- item 8 (A, B, C, F) is next, due by about 2027-01-10.
