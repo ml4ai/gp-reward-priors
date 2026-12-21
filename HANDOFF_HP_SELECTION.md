@@ -34558,3 +34558,51 @@ tables to the ICML `figures/generated/` and `results/paper/out/icml/`.
 - items 1, 3, 4, 5, 6 and 7 are done;
 - item 2 waits for the 2 × 2's early reading (about 2027-01-05);
 - item 8 (A, B, C, F) is next, due by about 2027-01-10.
+
+### 14.248 §14.242 item 8 BUILT: appendix tables A, B, C and F
+
+All are made by `results/paper/render_appendix.py`, which never touches W&B. Every number comes
+from a committed source and is checked against it. The tables go to the ICML `figures/generated/`
+(uncommitted) and `results/paper/out/icml/`. Every width is measured at full width (487.82 pt).
+
+| file | item | width | source and check |
+|---|---|---|---|
+| `tab_app_labels.tex` | A | 435.95 pt | `results/label_goal_info_latest.txt`, parsed (the self-test asserts the parse against known values) |
+| `tab_app_normgrid.tex` | B | 386.25 pt | `snapshot_grids.json` (§14.245) plus `snapshot_scoring.json`'s seeds 1–10 heuristic cells |
+| `tab_app_normtest.tex` | C | 477.31 pt | rerun from `snapshot_scoring.json` with `normtest_readout`'s own `run()`; **its whole printed output is asserted equal to `normtest_readout_latest.txt`** |
+| `tab_app_full_study1_sparsity.tex` | F | 436.94 pt | `snapshot_scoring.json`, assembled as `rq1_readout` assembles it |
+| `tab_app_full_study1_noise.tex` | F | 436.94 pt | the same |
+| `tab_app_full_repl_sparsity.tex` | F | 432.44 pt | the same, arranged as `repl_readout` arranges it |
+| `tab_app_full_repl_noise.tex` | F | 441.44 pt | the same |
+
+- **A:** per dataset and pooled:
+  - the non-tie pairs;
+  - the labels' agreement with path length, straight-line and shortest-path progress (%, exact
+    95% intervals);
+  - the discordant pairs and their share favouring progress, with its interval and two-sided
+    binomial p.
+  The numbers are §14.212's: large-play 53.6% [42.4, 64.5], p 0.59; pooled 19.5%.
+- **B:** the movement heuristic's seed-0 grid without terminals at indices 0–7, with 6 and 7 marked
+  leaky. Then two seeds 1–10 rows:
+  - with terminals at its fixed index 3: 71.5 / 68.3 / 39.8 / 28.8;
+  - without terminals at its grid winner: indices 7 / 7 / 6 / 7, which is §14.86's row.
+  The footnote says Study 1 ran no with-terminals grid for the heuristic.
+- **C:** per arm (N, F) × protocol:
+  - (i) per family, S_A − S_S in points with its interval, marked when its lower end is below −10;
+  - (ii), as "every pair within ±10", with the count;
+  - the floor;
+  - whether the arm passes.
+  The decision reads "N passes under both protocols", as §14.175 records.
+- **F:** four tables (study × ladder), one page each, so no `longtable` is needed. The families are
+  block headings, the levels are rows, and the columns are each dataset × {with, without}. The
+  cells give mean ± SD over seeds, in points.
+  - Spot-checked: MR medium-play at full data reads 64.2 ± 4.2 with terminals (Table 1) and 65.2
+    without (Figure 1).
+- **Read by eye, typeset in the paper's style:** all clean. One fix: a handoff section number was
+  removed from B's footnote, since paper floats cite no handoff sections.
+
+**§14.242 status:**
+- items 1, 3, 4, 5, 6, 7 and 8 are done;
+- **item 2 remains:** the 2 × 2's paper quantities and Table 4, with the early three-dataset
+  reading (about 2027-01-05);
+- the assistant wires each float into the paper after the author's word.
