@@ -34448,3 +34448,66 @@ They equal `phase2_winners.json`, the stage-4 winners each with-terminals cell i
 - 8B is rendered with the rest of item 8.
 
 **Next:** item 5 (Figure 2), then items 6 and 7.
+
+### 14.246 Table 3: the one-column variant chosen (author, 2026-12-21); §14.242 item 5 BUILT: Figure 2, the replication
+
+**Decision:** Table 3 in the body is `tab_verdicts_onecol.tex` (198.50 pt, one column). The
+full-width variant (449.89 pt) stays rendered but unused; the appendix variant goes in the
+appendix.
+
+**Figure 2** (`results/paper/render_figure2.py`, never touches W&B; source
+`snapshot_scoring.json`, L10 per seed).
+- **Files:** `fig_replication_full.pdf` and the optional `fig_replication_full_datasets.pdf`, in
+  the ICML `figures/generated/` (uncommitted) and `results/paper/out/icml/`, with PNG previews.
+- **Size:** 6.75 × 3.20 in.
+- **Fonts:** one font, NimbusRomNo9L-Regu (Times), Type 1, embedded.
+- **Layout:**
+  - eight panels: rows sparsity and label noise; columns MR, PT, NMR and the averaging MR
+    ensemble, (a)–(h);
+  - each panel shows the score along the ladder (full data first), with terminals (coral, dashed,
+    open markers) and without (teal, solid, filled);
+  - pooled over the replication's usable datasets (medium-play, medium-diverse, large-play:
+    30 units);
+  - a shared y-axis per row, "Score (%)"; x-axes "Training pairs" (full, 128, 64, 32, 16) and
+    "Labels flipped (%)" (0, 10, 20, 30, 40, 45);
+  - one shared legend underneath, and no title inside the graphic.
+- **The band:** the **exact stratified 95% bootstrap interval of the pooled mean**, seeds resampled
+  within each dataset: `exp_readout.stratified_exact`, §14.5's own interval. Cheap here (three
+  groups of ten), so it is used rather than ±1 SD.
+- **The references:** the zero and the mean-constant reward at full data, pooled the same way, as
+  grey dotted and dash-dot lines. Both are 0.1 points [0.0, 0.1]. The replication ran its
+  references without terminals only, so those are the only ones drawn. The y-axis starts at
+  −2.5 so they sit above the axis line.
+- **The x positions are categorical:** each ladder step gets equal space. The first sparsity step
+  (full → 128 pairs) is 1.0–2.0 halvings depending on the dataset, not exactly one. The caption
+  should say so.
+- **Self-test** (passes):
+  - every plotted point equals the mean of its 30 units, recomputed from the snapshot's runs
+    directly;
+  - every band brackets its mean;
+  - the fonts are Type 1;
+  - the size is exact.
+- **Reads at size:**
+  - **Main figure:** cleanly. The with-terminals lines sit above the without-terminals ones in
+    every panel, and the bands rarely overlap.
+  - **Per-dataset version:** readable but busy, an option only. It shows medium-play driving most
+    declines and the ensemble's with-terminals dataset lines spreading widest (about 12 to 63
+    points on sparsity).
+- **The plotted values** (points, pooled, full → sparsest or noisiest):
+
+  | panel | with terminals | without terminals |
+  |---|---|---|
+  | MR, sparsity | 51.9 → 40.1 | 34.0 → 15.7 |
+  | PT, sparsity | 41.1 → 15.4 | 22.3 → 2.2 |
+  | NMR, sparsity | 47.1 → 22.5 | 33.1 → 11.8 |
+  | ensemble, sparsity | 33.0 → 38.1 | 27.7 → 14.9 |
+  | MR, noise | 51.9 → 45.7 | 34.0 → 2.6 |
+  | PT, noise | 41.1 → 40.2 | 22.3 → 3.2 |
+  | NMR, noise | 47.1 → 17.1 | 33.1 → 2.5 |
+  | ensemble, noise | 33.0 → 15.6 | 27.7 → 0.4 |
+
+**Status of §14.242:**
+- items 1, 3, 4 and 5 are done;
+- item 2 waits for the 2 × 2's early reading (about 2027-01-05);
+- items 6 and 7 are next;
+- item 8 is due by about 2027-01-10 (8B's data is extracted).
