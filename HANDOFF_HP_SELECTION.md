@@ -34952,3 +34952,44 @@ sentence: whether every contrast keeps its sign and its interval's exclusion of 
 
 **Output.** A results subsection here with, per item, the file or the facts, the source each
 number was asserted against, and each table's width.
+
+### 14.256 §14.255 item 6 (first, for Section 4.2): the leak controls do NOT depend on the scoring statistic
+
+**Source:** `results/paper/render_leak_stats.py`, never touches W&B. It uses the committed
+`snapshot_scoring.json`, whose runs keep their last ten evaluations and their maximum, so no
+extraction is needed. The cells are §14.86's own sweeps: on large-diverse without terminals, the
+motion heuristic as run (8txcmwfd, index 7) against leak-free (04xb56cs), and MR as run at its
+no-terminals winner (pz1xoooh, index 6) against leak-free (0ymwjhdl). The difference is paired by
+seed over seeds 1–10, with exact 95% intervals. **Asserted:** the L10 rows reproduce §14.86's
+published numbers (as run, leak-free, and the difference with its interval). The check passes.
+
+**Citable sentence:** "Under all three statistics, both leak-control contrasts keep their sign and
+their interval excludes zero."
+
+| reward (index) | statistic | as run | leak-free | as run − leak-free [95%] |
+|---|---|---|---|---|
+| motion (7) | L10 | 13.4 | 0.1 | +13.3 [+10.9, +15.5] |
+| motion (7) | LAST | 12.3 | 0.1 | +12.2 [+9.4, +15.1] |
+| motion (7) | MAX | 27.8 | 2.0 | +25.8 [+23.1, +28.3] |
+| MR (6) | L10 | 11.4 | 2.4 | +8.9 [+6.2, +11.6] |
+| MR (6) | LAST | 11.3 | 2.2 | +9.1 [+6.0, +12.5] |
+| MR (6) | MAX | 27.5 | 7.8 | +19.7 [+14.7, +24.8] |
+
+**The heuristic's own seeds 1–10 cells** under each statistic (points, mean ± SD). With terminals
+it runs at its fixed index 3; without, at its grid winner (7, 7, 6, 7):
+
+| dataset | arm | L10 | LAST | MAX |
+|---|---|---|---|---|
+| medium-play | with | 71.5 ± 2.0 | 70.5 ± 4.8 | 81.2 ± 2.5 |
+| medium-play | without | 30.3 ± 5.2 | 31.4 ± 5.7 | 41.6 ± 4.7 |
+| medium-diverse | with | 68.3 ± 2.7 | 65.6 ± 7.7 | 79.2 ± 2.7 |
+| medium-diverse | without | 32.8 ± 7.5 | 30.3 ± 6.6 | 43.3 ± 5.4 |
+| large-play | with | 39.8 ± 8.4 | 39.9 ± 11.8 | 54.4 ± 6.7 |
+| large-play | without | 21.7 ± 6.1 | 22.3 ± 6.9 | 35.2 ± 5.9 |
+| large-diverse | with | 28.8 ± 6.9 | 30.3 ± 9.8 | 48.7 ± 8.0 |
+| large-diverse | without | 13.4 ± 4.0 | 12.3 ± 5.1 | 27.8 ± 3.9 |
+
+**Table:** `tab_app_leak_stats.tex`, **385.53 pt** (fits full width), with both blocks, for the
+appendix (J, or beside Table 1).
+
+**Next:** items 4 and 1, then 2, 3 and 5.
