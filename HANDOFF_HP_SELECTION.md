@@ -35204,3 +35204,40 @@ local files, with the asserts §14.255 asks for.
 **§14.255 status:** items 6, 4, 1, 2 and 5 are done (§14.256–§14.259). Item 3, the compute
 listing (`results/compute_listing.py`, the author's word in §14.258), runs after the current
 sweep check.
+
+### 14.260 Sweep check 2026-12-21 (chk1221): only the 2 × 2 runs, at 162k; no reading due
+
+**The box:**
+- **45 running, median 162k steps/h**, above the 157.5k floor. The previous check (12-20) had
+  40 at 148k, with C-lite and the alignment runs.
+- Everything running is the 2 × 2's nine lanes. The robomimic alignment runs and step 1's
+  medium-diverse cells have finished.
+- The same 14 "running but finished" listing ghosts as before; they are dropped.
+
+**Lanes:**
+- **The 2 × 2:** 30 of 352 files launched, **21 complete** (previous: 12 launched, 6 complete).
+  No duplicate files and no failed runs.
+  - XA–XF: 3 complete each. XG–XI: 1 complete each. All nine lanes are running.
+- **Added-dataset selection (FA–FC):** 15/15 complete, unchanged.
+- **Replication (EA–EP):** 332/332 complete, unchanged.
+
+**Readouts:** every readout is unchanged from chk1220, line for line: control, leveling, rq1,
+rq1 noise, rescale (all three axes), both ladders, the replication status, and the register (32
+of 32 cells; 22 of 28 without terminals). **No reading is due.** The latest files are unchanged.
+
+**The 2 × 2's ETA (`leak2x2_eta.py`; measured cell durations of 12.4–13.1 h):**
+- **The lanes end between 2027-01-09 14:20 and 01-10 17:05 UTC.** §14.241 projected 01-09 to
+  01-10, so this is unchanged.
+- **The early three-dataset reading is possible from 2027-01-05 14:41 UTC.** §14.241 projected
+  15:14.
+- **The positive control** (current order): training 01-09 14:20–19:02 UTC on one lane, then IQL
+  ends **2027-01-14 20:01 UTC**, before the deadline (2027-01-22).
+
+**The 2 × 2's readout:**
+- 31 of the 2 × 2's cells are seen in the snapshot (`snapshot_2x2.json`, untracked, extracted
+  23:12 UTC).
+- Outstanding usable-dataset cells: 120 for sparsity and 144 for noise. As before, these are
+  mostly cells not yet launched ("no evaluation sweep").
+- Not READY.
+
+**C-lite:** finished (4 runs). Its analysis is §14.251.
