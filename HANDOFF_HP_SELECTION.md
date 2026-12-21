@@ -33949,7 +33949,7 @@ make an early reading possible:
 
 ### 14.239 DRAFT registration text for Study 2's BNN, options (a) and (c) (assistant, 2026-12-20; NOT REGISTERED until the author adopts it)
 
-**First, a correction to my own recommendation (§14.238 chat, 2026-12-20).** I had recommended
+**First, a correction to my own recommendation (§14.251; given in chat, 2026-12-20).** I had recommended
 (a) "at the source": sweep the nugget in the BNN's seed-100 selection. C-lite's own logged values
 show the registered selection objective would reject that.
 
@@ -34011,7 +34011,7 @@ gate. The deployed reward, its selection and its IQL use stay Study 1's.
 >   error **beyond its own mean**?
 > - It is **exactly invariant to a common rescaling of the logits.** Scaling by c shifts log u and
 >   log m by log c, and the fitted line absorbs the shift. So the BNN's under-scaling (§14.98,
->   §14.238), or any temperature, cannot move it.
+>   §14.251), or any temperature, cannot move it.
 >
 > **Tool and self-test, before any Study 2 model is read:** a `calibration_gate.py` mode with:
 > - invariance to logit scaling;
@@ -34043,7 +34043,7 @@ gate. The deployed reward, its selection and its IQL use stay Study 1's.
 > run. Under (c) the H3 statistic is invariant to it.
 >
 > **Why:**
-> - C-lite (§14.238) placed the under-scaling in the functional prior as a whole.
+> - C-lite (§14.251) placed the under-scaling in the functional prior as a whole.
 > - Relaxing the prior worsens the registered objective (the table above).
 > - §14.98 showed that a leave-one-seed-out temperature corrects the BNN's reported calibration
 >   (ECE 0.08–0.12 → 0.02–0.03).
@@ -34088,7 +34088,7 @@ thread is the BNN's seed-100 selection, on the author's word and when the box ha
 - **Step 1 (§14.185) is finished.** The check saw 13/15, with task_can and mean_square in their
   last wave; the ETA run found no step-1 sweep still running. Its results feed §14.185's next step
   (the author's).
-- **C-lite has finished** (§14.238).
+- **C-lite has finished** (§14.251).
 - **The waiter (§14.236)** has started XG, XH and XI on the lanes step 1 and C-lite freed, so all
   nine 2 × 2 lanes now run.
 - **Speed:** at the check, 40 runs at a median of **148k steps/h, below the 157.5k floor**, with
@@ -34682,3 +34682,131 @@ updated files. They wait for the author's word.
    say which section now holds it, and correct the two citations.
 
 **Not requested.** No runs, and no change to any registered reading.
+
+### 14.251 C-LITE RESULT (§14.177's reading guide): the functional prior as a whole holds the BNN's logits down; the sampler does not
+
+**Why this section is late (an error of mine, found by the author in §14.250).** I wrote C-lite's
+result as §14.238 on 2026-12-20, but the text never reached the file:
+- In that command, `git pull --rebase` failed on an unstaged README edit.
+- The append was chained after the pull with `&&`, so it did not run.
+- The next line's `git add` and `commit` (9d4c76f, "Handoff 14.238: C-lite result") committed only
+  `mechanism_clite.txt` and the README.
+
+I then reported §14.238 as recorded without checking the file. The result is written here, and
+the four citations in §14.239 and §14.241 that pointed to "§14.238" now point to §14.251, as does
+the results README. Number 14.238 stays unused.
+
+**Scope.** §14.92's scoped exception to the BNN/CVaR hold: BNN calibration diagnostics only. No IQL
+result is read, and no model any IQL run uses is trained. Post hoc and descriptive.
+
+**The runs.** C-lite's first attempt (2026-12-16) never trained: all four arms failed at start
+(§14.234). The rerun trained all four arms on 2026-12-20 (W&B project BNN-clite: `nmeas0` 0.8 h,
+`base` 2.8 h, `nugget10` 3.0 h, `burnin4` 4.7 h; all `finished`). The author copied
+`exp/calibration_clite/meas/` (9 files). The analysis output is
+`calibration_results/held_bnn_cvar/mechanism_clite.txt`.
+
+**Check:** `base`'s 8 chains equal the production run's chains 0–7 exactly (max |difference| 0),
+so `base` is the production model.
+
+**Each arm** (medium_diverse, seed 1, 8 chains; the same 107 validation pairs in every arm). Ratios
+are median |d| (the logit difference), whole / positional / within-cell. T is the fitted
+temperature; T < 1 means the logits are too small.
+
+| arm | change | acc | T | CE | vs MR | vs base |
+|---|---|---|---|---|---|---|
+| base | none (production) | 0.897 | 0.417 | 0.278 | 0.28 / 0.29 / 0.28 | — |
+| burnin4 | burn-in 20,000 → 80,000 | 0.907 | 0.431 | 0.280 | 0.29 / 0.30 / 0.28 | **1.02 / 1.00 / 1.02** |
+| nmeas0 | n_meas 0 (no functional prior) | 0.916 | 1.735 | 0.218 | 1.41 / 1.20 / 1.43 | **5.17 / 4.01 / 5.15** |
+| nugget10 | map_sig_n2 × 10 | 0.907 | 0.764 | 0.191 | 0.57 / 0.53 / 0.55 | **2.01 / 1.72 / 1.99** |
+
+(Per §14.177's guide, a lift is a ratio of 1.25 or more.)
+
+**The reading.** The guide, fixed before any C-lite run, gives: "n_meas 0 lifts both parts: the
+FUNCTIONAL PRIOR as a whole holds the logits down."
+- **The sampler is not the cause.** Four times the burn-in changes nothing (1.02).
+- **The functional prior is the cause.** Without it, the logits rise about 5×, overshoot MR's scale
+  (1.41×, T 1.74), and reach the highest accuracy of the four (0.916).
+  - The within-cell (motion) part rises more than the positional part (5.15 against 4.01). So the
+    prior accounts for both layers of §14.102's under-scaling: the common factor of about 2, and
+    the extra shrinkage of the motion part.
+- **The nugget is not a within-cell-only cause.** Its ×10 lifts both parts about 2× (1.72
+  positional, 1.99 within-cell): T 0.42 → 0.76, CE 0.278 → 0.191. The guide's line "only nugget
+  × 10 lifts the WITHIN-CELL part" does not apply. The nugget is one lever on the prior's overall
+  strength, as `n_meas` is.
+
+**The selection metric (read afterwards from the same W&B runs, and the basis of §14.239's
+correction).** CVaR CE at 0.75, the BNN's registered selection objective (§3.2.1):
+- base 0.393, burnin4 0.387, **nugget10 0.445**, **nmeas0 2.813**.
+- Gate 2 (centred loc sd median ≤ 0.155): base 0.146 passes; burnin4 0.172, nugget10 0.183 and
+  nmeas0 0.443 fail.
+
+Relaxing the prior calibrates the predictive but widens the posterior, which raises the deployed
+reward's conservative penalty. That trade-off led to §14.239–§14.240: H3 is re-registered to be
+scale-invariant, and the prior and the selection are unchanged.
+
+**Caveats.**
+- One variant (medium_diverse) and one seed (1): a mechanism probe, not an estimate.
+- 8 chains against production's 128, so gate 4's effective-sample-size criterion is not comparable
+  and is not read.
+- The measurement uses the anchor MR model as the reference scale, as stages B and B3 did.
+
+### 14.252 §14.250 item 1: Study 1's with-terminals slopes, beside the replication's (descriptive)
+
+**Source** (`results/paper/render_terminals_study1.py`, never touches W&B). Both studies' registered
+readings are rerun from `snapshot_scoring.json` with `rq1_readout`'s own code
+(`render_scoring.raw_readings`, L10). The script takes each unit's with-terminals slope (`S_std`).
+**Asserted:** each study's pooled with-terminals slope equals its registered (a) − (b). It passes.
+
+**The difference.** Replication − Study 1 is taken on the **same datasets**, the replication's three
+usable ones, or one at a time. It is a difference of two **independent** means (different seeds and
+reward models; nothing is paired). Its 95% interval is exact: the two stratified bootstrap
+distributions of the sum are enumerated on a lattice and convolved, the same enumeration as §14.5's
+intervals. The self-test checks this against brute-force Monte Carlo within 0.002, and checks
+symmetry on identical samples.
+
+**The table:** `tab_terminals_study1.tex`, **479.24 pt** at full width (fits 487.82), for appendix G
+and the dissertation. It has a block per ladder and, per family:
+- Study 1 pooled over all four datasets, and over the usable three, beside the replication pooled
+  over three and the difference;
+- then each dataset with Study 1's with-terminals index (§14.243's table; the replication uses
+  index 0 throughout).
+
+**Pooled with-terminals slopes** (Study 1 over its four datasets; the others on the usable three):
+
+| ladder | family | Study 1 (all four) | Study 1 (usable three) | replication | replication − Study 1 |
+|---|---|---|---|---|---|
+| sparsity | MR | −0.6 [−1.2, −0.0] | −0.4 [−1.1, +0.3] | +2.5 [+1.4, +3.8] | **+2.9 [+1.6, +4.3]** |
+| sparsity | PT | +2.5 [+1.7, +3.3] | +3.0 [+2.1, +3.9] | +6.7 [+5.3, +8.1] | **+3.8 [+2.1, +5.4]** |
+| sparsity | NMR | +3.0 [+1.7, +4.4] | +3.1 [+1.5, +4.9] | +5.5 [+4.2, +6.7] | **+2.4 [+0.1, +4.4]** |
+| sparsity | ensemble | −0.2 [−0.8, +0.3] | −0.2 [−0.7, +0.4] | −0.6 [−1.5, +0.3] | −0.4 [−1.5, +0.6] |
+| noise | MR | +1.5 [+0.8, +2.2] | +1.8 [+1.1, +2.5] | +1.2 [+0.2, +2.3] | −0.6 [−1.8, +0.7] |
+| noise | PT | −0.2 [−1.1, +0.7] | −0.0 [−1.1, +1.0] | +0.7 [−0.2, +1.6] | +0.7 [−0.6, +2.1] |
+| noise | NMR | +4.9 [+3.7, +6.0] | +5.5 [+4.0, +6.9] | +6.6 [+5.0, +8.2] | +1.2 [−1.0, +3.3] |
+| noise | ensemble | +0.7 [+0.2, +1.2] | +0.8 [+0.3, +1.3] | +3.4 [+2.3, +4.3] | **+2.6 [+1.5, +3.7]** |
+
+(Points per halving on sparsity, points per 10% flipped on noise; positive = falls.)
+
+**What the numbers say** (descriptive; the studies differ in seeds, selection and normalization, so
+nothing is attributed to one cause):
+- **Study 1's with-terminals arm was not flat for every family.**
+  - On sparsity, PT (+2.5) and NMR (+3.0) already fell. MR (−0.6) and the ensemble (−0.2) did not.
+  - On noise, MR (+1.5), NMR (+4.9) and the ensemble (+0.7) fell, and PT (−0.2) did not.
+- **Figure 1(b)'s flat MR line is MR's own:** its pooled with-terminals sparsity slope is −0.6
+  [−1.2, −0.0]. Per dataset, at its with-terminals indices:
+
+  | dataset | index | Study 1 | replication |
+  |---|---|---|---|
+  | medium-play | 0 | +0.5 [−0.6, +1.6] | +2.0 |
+  | medium-diverse | 2 | +0.1 [−1.1, +1.4] | +2.1 |
+  | large-play | 3 | −1.8 [−2.9, −0.7] | +3.4 |
+  | large-diverse | 3 | −1.3 [−2.8, −0.1] | −0.2 |
+
+- **Where the replication's with-terminals slope is steeper,** with an interval excluding 0, on the
+  same datasets:
+  - sparsity: MR +2.9, PT +3.8, NMR +2.4;
+  - noise: the ensemble +2.6.
+  The other four differences include 0: the ensemble on sparsity, and MR, PT and NMR on noise.
+- **What changed for this arm between the studies** (§14.250's premise, confirmed by §14.243): the
+  seeds, the per-family selection, and the normalization (Study 1's indices 0–3 against rule N's
+  0). Not the leak, which never touched the with-terminals arm. The 2 × 2 (§14.230) holds seeds,
+  models and selection fixed, and varies the normalization alone.
