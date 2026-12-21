@@ -34647,3 +34647,38 @@ letters match the plan. Each section's text is `\tbd`; the tables are in place:
 
 **Not committed in ml4ai/Research:** the three section edits, and `figures/generated/`'s new and
 updated files. They wait for the author's word.
+
+### 14.250 Study 1's with-terminals slopes, descriptive, and C-lite's result on the record (author request, 2026-12-21)
+
+**Why.**
+- §14.243 established that Study 1's with-terminals arm never used index 6 or 7. So the leak
+  touched only Study 1's without-terminals arm.
+- MR's with-terminals line was flat in Study 1 (Figure 1(b)). In the replication, the
+  with-terminals arm registers degradation in 6 of 8 family × ladder pairs (§14.229).
+- What changed for the with-terminals arm between the two studies is therefore not the leak.
+  It is the seeds, the per-family selection and the normalization (indices 0, 2 and 3 to
+  rule N). This needs measuring before the paper's Section 6.3 or the defense describes it.
+
+**Request.**
+1. **Study 1's with-terminals slopes.** Report each family's with-terminals degradation slope
+   on both of Study 1's ladders, in the same form as §14.229 item 1 and `render_terminals.py`:
+   - pooled over Study 1's datasets, with exact stratified 95% intervals, and per dataset,
+     with exact 10-seed intervals;
+   - in the paper's units (points per halving, points per 10% flipped);
+   - beside the replication's with-terminals slopes, with the difference (replication − Study 1)
+     per family and ladder.
+
+   Read it from `snapshot_scoring.json`, with no new runs. Note each Study 1 cell's
+   with-terminals index (§14.243's table) beside it. Descriptive; no test. Render a table for
+   the ICML appendix (G) and the dissertation.
+2. **C-lite's result in the handoff.** §14.239 and §14.240 cite "§14.238", but no §14.238
+   section exists in this file. The result seems to have been given in chat. Write C-lite's
+   result as a section, using §14.177's reading guide:
+   - each arm's measurements;
+   - the reading;
+   - the caveats (one seed, one variant, 8 chains).
+
+   That gives §14.239–§14.240's citations a source. If the next free number is not 14.238,
+   say which section now holds it, and correct the two citations.
+
+**Not requested.** No runs, and no change to any registered reading.
