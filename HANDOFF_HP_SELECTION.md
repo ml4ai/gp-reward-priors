@@ -34303,3 +34303,61 @@ assistant wires each float into the paper after the author's word.
 
 **Not requested.** No new runs, no change to any registered statistic or reading, no change to
 the lane order (§14.236, §14.237).
+
+### 14.243 §14.242 item 1 answered: Study 1's WITH-terminals arm never used index 6 or 7; units confirmed; plan for items 2–8
+
+**Item 1. Study 1's with-terminals normalization indices** (every with-terminals cell: the anchor
+at full data and every ladder level on both ladders). Read from the committed
+`snapshot_scoring.json`: the collectors' own cells, and every run's logged `normalize_reward`.
+They equal `phase2_winners.json`, the stage-4 winners each with-terminals cell is run at.
+
+| family | medium_play | medium_diverse | large_play | large_diverse |
+|---|---|---|---|---|
+| MR | 0 | 2 | 3 | 3 |
+| averaging MR ensemble | 2 | 3 | 3 | 3 |
+| PT | 3 | 3 | 2 | 3 |
+| NMR | 2 | 2 | 3 | 2 |
+| task reward | 3 | 1 | 1 | 1 |
+
+- **The same on both ladders.** Each family × dataset has one index across all 5 sparsity cells
+  (full + r128–r16) and all 6 noise cells (full + n01–n045).
+- **No 6 or 7 anywhere: no with-terminals cell is leaky.**
+  - Indices 0 and 1 add nothing from the data.
+  - Indices 2 and 3 scale by the return range of terminal-cut trajectories, but as one global
+    constant, so no goal-shaped signal reaches a step (§14.83's audit; the same holds for 4–5's
+    min-return shift).
+  - Only 6 and 7, whose per-trajectory offset min_ret / length rebuilds goal arrivals, leak
+    (§14.82, §14.86).
+- **Figure 1 (layout A):** MR's with-terminals cells use **0** (medium_play), **2**
+  (medium_diverse), **3** (large_play) and **3** (large_diverse). None leaks, so **Figure 1(b)'s
+  flat with-terminals lines are not a leak artifact.** The paper does not need the caveat item 1
+  anticipated for the with-terminals arm. The without-terminals arm keeps §14.86's caveat
+  (indices 6 and 7 on three mazes for MR).
+- For comparison, the without-terminals arm (§14.86) used index 1 on medium_play for every family,
+  and indices 6 or 7 on most other mazes.
+
+**Units, confirmed against `rq1_readout`'s own definitions** (exp_readout `_x_sparsity` and
+`_x_noise`; scores are D4RL fractions in [0, 1]):
+- **Sparsity:** x = log₂(training pairs), and the slope is per unit of x, i.e. per halving
+  (positive = falls). **Points per halving = slope × 100.** The full-data point sits at the
+  dataset's real pool (log₂ 358, 498, 254, 514), not at 256.
+- **Noise:** x = the flip fraction (0, 0.1, …, 0.45), and the slope is per unit of fraction.
+  **Points per 10% of labels flipped = slope × 100 × 0.1 = slope × 10.**
+- The author's expectation (×100 and ×10) is right. One helper (in `icml_style.py`) will apply
+  it in every ICML float.
+
+**Plan for items 2–8, and the data each needs:**
+- **No new extraction** is needed for items 3, 4, 5, 6, 7, 8C and 8F:
+  - `snapshot_prelim.json` holds Table 1's cells;
+  - `snapshot_scoring.json` holds every Study 1 and replication cell, both ladders, the
+    normalization test, and both accuracy sets. Table 3's four readings rerun from it, as §14.227
+    already does.
+- **Item 2** extends `leak2x2_readout.py`. Its snapshot will also freeze the replication's
+  accuracies (copied from `snapshot_scoring.json`, so no W&B access), for the manipulation check
+  of (i).
+- **Item 8A:** `label_goal_info.py`'s committed output is checked when that item is reached.
+- **Item 8B needs one small extraction:** the movement heuristic's seed-0 normalization grid,
+  both terminal arms (`control_readout.collect_grids`; read-only, about the cost of one readout).
+  Proposed, not run, for the author's word.
+- **Order** (as requested): items 3, 4 and 5 by 2026-12-28; then 6 and 7; item 2 with the 2 × 2's
+  early reading (about 2027-01-05); item 8 by about 2027-01-10.
