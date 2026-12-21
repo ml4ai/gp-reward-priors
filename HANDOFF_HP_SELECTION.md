@@ -34081,3 +34081,94 @@ temperature report for (a).
 
 **The order after C-lite (§14.164) moves on:** with (a) and (c) decided, the next step in that
 thread is the BNN's seed-100 selection, on the author's word and when the box has room.
+
+### 14.241 Sweep check 2026-12-20 and §14.237 answered: all nine 2 × 2 lanes run; ETAs; the early (three-dataset) reading ≈ 2027-01-05; the positive control ≈ 2027-01-14, before the deadline
+
+**The box** (check of 2026-12-20; the ETA run at 2026-12-21 00:25 UTC):
+- **Step 1 (§14.185) is finished.** The check saw 13/15, with task_can and mean_square in their
+  last wave; the ETA run found no step-1 sweep still running. Its results feed §14.185's next step
+  (the author's).
+- **C-lite has finished** (§14.238).
+- **The waiter (§14.236)** has started XG, XH and XI on the lanes step 1 and C-lite freed, so all
+  nine 2 × 2 lanes now run.
+- **Speed:** at the check, 40 runs at a median of **148k steps/h, below the 157.5k floor**, with
+  every AntMaze lane on medium_diverse. That is load, not maze mix: C-lite's four arms (32 BNN
+  chains) ran on GPUs 0–3 beside nine lanes. C-lite has since finished, so the next check should
+  show whether the speed recovers.
+- **Readouts:** Study 1 unchanged. The replication shows 332/332 again (the twice-read listing,
+  §14.233, works). `register`'s only new line is step 1's sweep bsd7akzd (no spec entry,
+  expected).
+
+**§14.237, item 2: the readout is BUILT** (`results/leak2x2_readout.py`; self-test passes).
+- **`extract`** freezes the replication's cells and the 2 × 2's to
+  `results/paper/snapshot_2x2.json`. It reuses `repl_readout`'s collector and cell builder, so the
+  audits are the replication's. Not committed until the reading.
+- **`status`** lists the usable-dataset cells still outstanding.
+- **`render`** reads the snapshot only:
+  - per family and ladder, the four arms' degradation slopes (§14.5's units): with terminals ×
+    {rule N, index 7}, without × {rule N, index 7}, and index 7 − rule N within each protocol;
+  - pooled over the replication's usable datasets (exact stratified intervals) and per dataset;
+    large_diverse shown, marked excluded;
+  - **the go / no-go lines** for PT and NMR first: the index-7 with-terminals slope (does its
+    interval reach 0?) and index 7 − rule N with terminals (is it below 0?);
+  - the tables `tab_2x2_sparsity.tex`, `tab_2x2_noise.tex` and `tab_2x2_refs.tex` (the references
+    per 2 × 2 cell).
+- **The early reading** is made as soon as every usable-dataset cell is complete, labelled
+  "THREE-DATASET READING". large_diverse's rows fill in when its tails finish.
+- **First run (extracted 2026-12-21 03:08 UTC):** 15 of 352 2 × 2 cells seen, 6 complete (the
+  medium_play references), no audit problems. Outstanding usable-dataset cells: 120 on sparsity
+  and 144 on noise, exactly the index-7 cells not yet run.
+
+**§14.237, items 1 and 3: the ETAs** (`results/leak2x2_eta.py`, read-only, to run at every check).
+- **Every duration is measured.** The medians of the finished 10-seed cells since 2026-12-01 (the
+  replication and the 2 × 2):
+
+  | cells | hours | n |
+  |---|---|---|
+  | medium, learned | 12.4 | 100 |
+  | medium, ensemble | 12.6 | 34 |
+  | medium, no model | 12.6 | 6 |
+  | large, learned | 12.9 | 108 |
+  | large, ensemble | 13.1 | 36 |
+
+  - Running cells come from their own step progress.
+  - Reward-model training comes from the replication's runtimes: MR 0.12 h, PT 0.25 h, NMR 0.19 h
+    per model.
+  - **Correction to §14.230:** each 2 × 2 lane runs about 20–21 days, not 18.5.
+
+| lane | (a) last usable-dataset cell ends | (b) lane ends |
+|---|---|---|
+| XA | 2027-01-04 16:06 UTC | 2027-01-10 01:43 UTC |
+| XB | 2027-01-04 16:23 | 2027-01-10 02:00 |
+| XC | 2027-01-05 07:22 | 2027-01-10 16:59 |
+| XD | 2027-01-04 04:39 | 2027-01-09 14:16 |
+| XE | 2027-01-04 04:35 | 2027-01-09 14:12 |
+| XF | 2027-01-04 17:50 | 2027-01-10 03:36 |
+| XG | 2027-01-04 22:45 | 2027-01-10 08:31 |
+| XH | 2027-01-04 23:35 | 2027-01-09 20:16 |
+| XI | 2027-01-05 15:14 | 2027-01-10 11:55 |
+
+- **The early (three-dataset) reading: possible from about 2027-01-05 15:14 UTC** (XI, the last
+  lane started, is the bound). That is 9 days before the abstract (2027-01-14) and 17 before the
+  paper (2027-01-22).
+- **C-lite:** finished (2026-12-20); its lane went to the 2 × 2.
+- **The positive control, under the current order:**
+  - its 270 reward models train on the first lane the 2 × 2 frees (XE, about 2027-01-09 14:12),
+    in about 5 h on one lane's 5 GPUs (MR 3 per GPU, PT and NMR 2);
+  - its 72 IQL cells run on the nine lanes as they free;
+  - **it ends about 2027-01-14 20:00 UTC: BEFORE the paper deadline (2027-01-22 AOE)**, with about
+    8 days' margin.
+  - Its accuracy measurement (CPU) runs alongside and does not gate the IQL.
+- **Sensitivity.** The medians come from the replication, which ran at 175–186k steps/h. If the
+  box stays at the check's 148k (about 18% slower), every date slips by about 18% of its distance
+  from now:
+  - the early reading to about 2027-01-08;
+  - the lanes' ends to about 2027-01-13;
+  - the positive control to about 2027-01-18, still before 2027-01-22 but with about 4 days'
+    margin.
+- **No option brings the early reading forward by more than two days.** The lanes' (a) dates span
+  only 2027-01-04 04:35 to 2027-01-05 15:14 (about 1.4 days), so no rebalancing can gain more than
+  that. Nothing is moved.
+
+**Every sweep check from now on runs** `results/leak2x2_eta.py` and `results/leak2x2_readout.py
+extract` then `status`, and `render` once `status` reports READY.
