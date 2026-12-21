@@ -34876,3 +34876,79 @@ two lines:
 **The paper:** rebuilt with the relabelled tables. latexmk clean, no overfull boxes, all fonts Type 1.
 The seven regenerated tables are **not committed** in ml4ai/Research yet; they wait for the author's
 word.
+
+### 14.255 ICML appendix: the missing tables and facts (author request, 2026-12-21)
+
+**Why.** The ICML paper's appendix now has first-cut text for A, D, E, H, I and J (Research
+commit 63f487d). A few numbers and facts in it do not exist yet as generated tables, or rest
+on inferences. This section asks for them. **Descriptive and read-only:** no new IQL runs and
+no change to any pre-specified reading. If an item needs an extraction from W&B, say what and
+how long, and wait for the author's word. Every table goes through the ICML target
+(`icml_style.py`): full width (487.82 pt), Times, points, the paper's own labels (§14.253),
+written to `~/Research/loren/icml2027/figures/generated/` (uncommitted there) and
+`results/paper/out/icml/`, with its width measured. Captions stay in LaTeX.
+
+**1. Dataset statistics (appendix A), a generated table `tab_app_datasets.tex`.** Per dataset
+(medium-play, medium-diverse, large-play, large-diverse), from the data itself:
+- transitions, logged episodes, and timeouts;
+- terminal transitions (count and share of transitions);
+- runs of consecutive terminal steps at the goal: their count, mean and maximum length, and
+  how many one-step trajectories the terminal-cut split produces;
+- preference pairs, ties, non-tie pairs;
+- the tie-free training, validation and test sizes per seed (70/15/15), as a range over the
+  evaluation seeds if they vary.
+
+Assert the non-tie counts against `tab_app_labels` (512 / 712 / 363 / 734) and the terminal
+shares against §14.82's test 1 (0.98 / 0.20 / 1.25 / 0.62 %).
+
+**2. Search spaces and the ensemble (appendix D), facts for the text.** From the sweep files
+and configs, give for MR, PT and NMR every searched hyperparameter with its range and scale,
+the trial cap and the stopping rule, as used in Study 1 and in the replication. Confirm two
+things the draft infers:
+- the averaging MR ensemble uses MR's selected configuration per dataset;
+- its snapshot schedule: the burn-in, the interval and the number of snapshots averaged.
+
+Also confirm that every IQL run in both studies used the settings of
+`configs/offline/iql/antmaze/*_v2.yaml`: expectile 0.9, β 10, discount 0.99, batch 256,
+learning rates 3e-4, target rate 0.005, 1M steps, an evaluation every 5,000 steps on 100
+episodes. If any run differs, say which. A short typed table is fine for these, since they
+are settings, not results.
+
+**3. Compute (appendix D).** Count, for the original study, the replication and the 2 × 2
+(projected to completion), plus the controls and ablations:
+- IQL runs;
+- reward models trained (and the BNN selection, if it belongs in a Study 1 count; say so);
+- GPU-hours, measured from the runs' logged runtimes where possible, otherwise estimated,
+  and say which;
+- the hardware, as GPU model and count only. No machine names.
+
+One or two sentences the paper can cite, and a small generated table if it helps.
+
+**4. The other ablations (appendix I), a generated table `tab_app_ablations.tex`.** From the
+leveling readout (§14.40, `leveling_readout_latest.txt`) and the control readout's ties
+section (§14.29–§14.30, section G). Per family, in points with exact paired 95% intervals:
+- the reward shift with terminals (unshifted − shifted) and without terminals;
+- the PT-pipeline arm R − our with-terminals arm;
+- ties kept − removed, without terminals, shifted, on medium-diverse and large-play;
+- ties kept − removed without the shift, and the ties × shift interaction, on medium-diverse.
+
+Mark each cell's normalization index, and mark the without-terminals cells that ran at a
+leaking index (6 or 7). Assert every number against the readouts.
+
+**5. The checkpoint split on the noise ladder (appendix I).** The noise-ladder sensitivity
+analysis on medium-play repeats the point-estimate families with a clean held-out selection
+split (§14.78, §14.132). Give its result in two or three citable sentences: per family, the
+clean-split slope against the corrupted-split slope with intervals, and whether any verdict
+would differ. Add a small generated table if it is more than a few numbers.
+
+**6. Do the leak controls depend on the scoring statistic? (Section 4.2.)** The defense list
+says they do not, but no section shows it. Recompute the leak control (Table 1(b): the movement
+heuristic and MR on large-diverse, as run against leak-free) and the heuristic's seed-1–10
+cells under LAST and MAX beside L10, from the committed snapshots if they hold these runs. One
+sentence: whether every contrast keeps its sign and its interval's exclusion of zero.
+
+**Order.** 6 first (Section 4.2 is waiting on it), then 4 and 1, then 2, 3 and 5, by about
+2027-01-05.
+
+**Output.** A results subsection here with, per item, the file or the facts, the source each
+number was asserted against, and each table's width.
