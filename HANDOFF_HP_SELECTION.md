@@ -34172,3 +34172,134 @@ thread is the BNN's seed-100 selection, on the author's word and when the box ha
 
 **Every sweep check from now on runs** `results/leak2x2_eta.py` and `results/leak2x2_readout.py
 extract` then `status`, and `render` once `status` reports READY.
+
+### 14.242 ICML floats for the reframed paper, the 2 × 2's paper quantities, and one fact about Study 1 (author request, 2026-12-20)
+
+**Why.** The ICML paper was reframed on 2026-12-20 after the replication (Research commit
+a159a0d; `icml2027/WRITING_PLAN.md` sections 0 and 5). Its body now has two figures and four
+tables, and an appendix built from existing analyses. This section lists the floats the paper
+needs that do not exist yet, in the order the paper needs them. It supplements §14.237 (the
+early three-dataset reading and the ETAs) and does not repeat it.
+
+**Rendering only, except item 2.** No new IQL runs. Use the committed snapshots
+(`snapshot_prelim.json`, `snapshot_scoring.json`) and `icml_style.py` (§14.224). If a float
+needs a quantity no snapshot holds, say which and propose the smallest extraction; do not
+extract without the author's word. ICML outputs go to `~/Research/loren/icml2027/figures/
+generated/` (uncommitted there) and `results/paper/out/icml/`, as in §14.224. Every float is
+at final size, Type 1 only, with no title inside a graphic, and each table's width is measured
+with `tabular_width`.
+
+**Units in every ICML float (one helper, used by every renderer).**
+- Scores in points on D4RL's 0–100 scale.
+- Sparsity slopes in **points per halving of the training pairs**.
+- Noise slopes in **points per 10% of labels flipped**.
+- Please confirm the conversion from the readout's own definitions (`rq1_readout`'s slope
+  against log pairs and against flip fraction) before applying it, and state it in the
+  section that reports this work. The assistant expects ×100 for sparsity and ×10 for noise;
+  if that is wrong, say so.
+
+**1. One fact about Study 1 (no rendering; first, because the paper's Section 4 depends on
+it).** §14.86 lists the normalization indices Study 1 used **without** terminals. Please give
+the indices its **with-terminals** arm used, per family × dataset, on both ladders, in the
+same table form, and mark 6 and 7 as leaky. In particular: which index did MR's
+with-terminals cells in Figure 1 (layout A) use on each dataset? If the with-terminals arm
+also used 6 or 7, Figure 1(b)'s flat lines cannot be attributed to the terminals alone, and
+the paper must say so.
+
+**2. The 2 × 2's paper quantities (supplements §14.237 item 2; part of the same readout).**
+Besides the go / no-go fact, compute the following, on the three-dataset reading first and
+again when large_diverse finishes (marked excluded by usability). Descriptive; no test. Do
+not label a branch: the author applies the paper's branch rule (WRITING_PLAN.md section 0,
+amended 2026-12-20) to these numbers. MR's and the averaging MR ensemble's sparsity
+verdicts under index 7 and their Δa (item iii) decide it, so report those first.
+- **(i) The registered reading on the index-7 arms.** Run §14.5's reading with `rq1_readout`'s
+  own code and the family-level rule (§14.106), with the without-terminals × index-7 cells as
+  the candidate and the with-terminals × index-7 cells as the comparison, as if they were the
+  replication. Report the checks, (a), (b), (c) and the verdict per family and ladder, in the
+  replication's table form. For usability, use the task reward at index 7.
+- **(ii) The rule-N arms through the same code**, as a check: they must reproduce §14.201
+  and §14.226 exactly. Assert it.
+- **(iii) Δa, the leak's effect without terminals:** per family and ladder, the
+  without-terminals slope under index 7 minus under rule N, pooled over the usable datasets,
+  with exact stratified 95% intervals, and per dataset with exact 10-seed intervals.
+- **(iv) Δstd, the leak's effect with terminals:** the same difference for the
+  with-terminals arm (§14.228's go / no-go fact generalized to all four families).
+- **(v) The references:** the task reward and the movement heuristic in all four cells, and
+  the zero reward in both terminal arms.
+- **Per dataset, a note:** Study 1 used the leak-free index 1 on medium_play for every family
+  (§14.86), while the 2 × 2 uses index 7 there.
+- **Table 4 (ICML, body):** per family and ladder, the slope in each of the four cells (points)
+  and the verdict under each normalization. One column if it fits; otherwise full width.
+  Measure both and report.
+- **Appendix:** the full 2 × 2 per dataset, with the references, at full width (6.75 in).
+
+**3. Table 1, merged (body, one column).** One float, two panels: (a) the trivial-reward
+contrast with terminals (`tab_trivial_onecol`), (b) the leak control (`tab_leak_onecol`).
+- The trivial panel uses **option 2** of §14.224's measured widths (author, 2026-12-20): the
+  SD on a second row per reward in `\footnotesize` (200.65 pt).
+- Panel labels "(a)" and "(b)" as rows or a `\multicolumn` line inside the tabular, not as
+  captions. The caption stays in LaTeX.
+- Measure the merged width. Output `tab_trivial_leak_onecol.tex`.
+
+**4. Table 3, the pre-specified verdicts (body).** Families as columns (MR, PT, NMR, averaging
+MR ensemble). Four row blocks: original sparsity, original noise, replication sparsity,
+replication noise.
+- In each cell: "sensitive", or the failing condition(s), with the (a) and (b) estimates in
+  points and their p-values. Bold the failing condition programmatically from the verdict
+  logic, as `tab_prelim_verdicts` does.
+- A row or footnote mark for the replication's usability exclusion (large_diverse).
+- Two variants, measured: full width (6.75 in), and a compact one-column version (verdict and
+  failing condition only, no estimates). The author picks after seeing both.
+- Source: the registered readouts (§14.101 and before; §14.116, §14.127, §14.134, §14.143;
+  §14.201; §14.226), rerun from the snapshot with the readouts' own code. Assert that every
+  verdict and p-value equals the readout's.
+- **Appendix variant:** every check and condition with its interval, full width.
+
+**5. Figure 2, the replication (body, full width 6.75 in).**
+- Eight panels, two rows (sparsity, noise) × four columns (MR, PT, NMR, averaging MR ensemble).
+- Each panel: the score along the ladder, with terminals (coral, dashed, open markers) and
+  without (teal, solid, filled), pooled over the usable datasets (30 units). Full data is the
+  first point on both ladders.
+- A band around each line. Use the exact stratified 95% interval of the pooled mean if it
+  is cheap; otherwise ±1 SD over units. Say which.
+- A horizontal band or line for the trivial references at full data (zero and mean-constant,
+  each arm where it exists).
+- A shared y-axis per row, a shared legend underneath, axis labels "Score (%)" and the
+  ladder's level. Height about 3.0–3.4 in; report it and say how it reads at size.
+- Optional, only if it reads: per-dataset thin lines behind the pooled ones. Render it as
+  `fig_replication_full_datasets.pdf` beside the main one, not in place of it.
+- Output `fig_replication_full.pdf`. Assert in the self-test that the plotted means equal the
+  readout's cell means.
+
+**6. The terminals tables in points (appendix G).** Re-render `tab_terminals_slopes` and
+`tab_terminals_lplay` (§14.229) in points with the units helper, at full width. Keep the
+current files' content otherwise.
+
+**7. The scoring tables at ICML size (appendix H).** `render_scoring.py --target icml`: the
+four `tab_scoring_*` tables (§14.227) at full width, Times, in points. The proposal target must
+reproduce its committed files byte for byte.
+
+**8. Lower priority (appendix; by about 2027-01-10).**
+- **A, the label analysis (§14.212):** one table per dataset with path-length,
+  straight-line and shortest-path agreement, the discordant-pair share favoring progress with
+  its interval and p, and the non-tie pair counts. From `label_goal_info.py`'s committed
+  outputs, if they are committed; otherwise say what it needs.
+- **B, the normalization grid:** the eight indices in words (the proposal's
+  `tab:normalization`) is typed text and stays in LaTeX. Generated: the movement heuristic's
+  score at each index, with and without terminals.
+- **C, the normalization test (§14.175):** each arm's criteria (i) and (ii) with intervals, both
+  terminal arms.
+- **F, full results:** per family, dataset, ladder level and arm, mean and SD in points, for
+  Study 1 and the replication. Full width; split across pages with `longtable` only if the
+  author agrees.
+
+**Order and dates.** 1 first. Then 3, 4 and 5 by about 2026-12-28, so the branch-independent
+sections can cite them by 2027-01-03. Then 6 and 7. Item 2 runs with §14.237's readout. Item 8
+by about 2027-01-10.
+
+**Output.** A results subsection here with, per float: the file, its size or measured width,
+its fonts, which statistic or band was used, and one line on how it reads at size. The
+assistant wires each float into the paper after the author's word.
+
+**Not requested.** No new runs, no change to any registered statistic or reading, no change to
+the lane order (§14.236, §14.237).
