@@ -34606,3 +34606,44 @@ from a committed source and is checked against it. The tables go to the ICML `fi
 - **item 2 remains:** the 2 × 2's paper quantities and Table 4, with the early three-dataset
   reading (about 2027-01-05);
 - the assistant wires each float into the paper after the author's word.
+
+### 14.249 The finished floats wired into the ICML paper (author, 2026-12-21); NOT committed in ml4ai/Research yet
+
+**Body** (each float right after its section's heading, before any prose; captions in LaTeX; table
+captions above, figure captions below, as ICML wants):
+
+| float | where | file | label |
+|---|---|---|---|
+| Table 1 (two panels, one column) | §4, after `\label{sec:leakage}` | `tab_trivial_leak_onecol.tex` | `tab:trivial-leak` |
+| Table 3 (one column, chosen §14.246) | §6, after `\label{sec:results}` | `tab_verdicts_onecol.tex` | `tab:verdicts` |
+| Figure 2 (`figure*`, 6.75 × 3.2 in, no `width=`) | §6.2, after `\label{sec:results-replication}` | `fig_replication_full.pdf` | `fig:replication` |
+
+- Figure 1 was already wired (§14.225).
+- Each caption is drafted from the float's own content: what is plotted or listed, the units, the
+  abbreviations and the band. The writing thread may revise them.
+- Table 3's caption points to the appendix's full results (`\cref{app:full}`).
+
+**Appendix:** the placeholder section is replaced by sections **A–K in the brief's order**, so the
+letters match the plan. Each section's text is `\tbd`; the tables are in place:
+- A, Data and Labels: `tab:app-labels`.
+- B, The Normalization Grid: `tab:app-normgrid`.
+- C, The Normalization Test: `tab:app-normtest`.
+- D, Protocol Details: text only.
+- E, Statistics and Timeline: text only.
+- F, Full Results: `tab:app-verdicts` (Table 3's appendix variant), `tab:app-full-s1` and
+  `tab:app-full-repl` (the four full-result tables, two per float).
+- G, The Terminals' Slopes per Dataset: `tab:app-terminals`.
+- H, The Scoring Statistic: `tab:app-scoring-stats`, `-noise`, `-rq1` and `-ptarm`.
+- I, Other Ablations: text only.
+- J, The Leak Investigation in Full: text only.
+- K, The Two-by-Two in Full: waits for the 2 × 2.
+- L, the positive control, is left out until it is read.
+
+**The build:**
+- latexmk clean: no errors, no undefined references, **no overfull boxes**.
+- 15 pages; the body is short while Sections 4–7 are briefs, so float placement is not final yet.
+- **The compiled paper's fonts: all Type 1 and embedded.** Times (NimbusRomNo9L Regu, Medi,
+  ReguItal), Nimbus Mono, and the Computer Modern math fonts the tables use.
+
+**Not committed in ml4ai/Research:** the three section edits, and `figures/generated/`'s new and
+updated files. They wait for the author's word.
