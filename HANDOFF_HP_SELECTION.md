@@ -35263,7 +35263,7 @@ of 32 cells; 22 of 28 without terminals). **No reading is due.** The latest file
     one GPU.
   - The estimate's total is 15,068 GPU-h, against the bound of 6 GPUs × the listing's span
     (2026-07-28 to 12-21) = 21,050.
-- **Hardware (from the record, §13.x):** one machine with 6× NVIDIA RTX A6000 (48 GB).
+- **Hardware (from the record, §10.6.1):** one machine with 6× NVIDIA RTX A6000 (48 GB).
 
 | | runs finished / listed | run-hours | GPU-hours (est.) |
 |---|---|---|---|
