@@ -35241,3 +35241,73 @@ of 32 cells; 22 of 28 without terminals). **No reading is due.** The latest file
 - Not READY.
 
 **C-lite:** finished (4 runs). Its analysis is §14.251.
+
+### 14.261 §14.255 item 3 done: compute (appendix D), from the W&B listing
+
+**Source:** `results/compute_listing.py`, run after chk1221 on the author's word (§14.258).
+- **What it read:** W&B, read-only, 2026-12-21 23:12 UTC. It took a lightweight listing of every
+  run (id, sweep, state, createdAt, heartbeatAt), with **no config and no summary**, so no result
+  of any run is read and the held arms stay held (§14.1). It also read every sweep's program and
+  parameters.
+- **Snapshot:** `results/paper/snapshot_compute.json`, untracked. 15,480 runs; 1,143 sweeps.
+- **Filing:** 1,051 of 1,095 IQL sweeps are filed by an exact (program, parameters) match to a
+  file in this repo, and so by its folder.
+  - Numbers are compared as floats: W&B stores `0` where a file has `0.0`. The first pass, without
+    this, left 231 sweeps unmatched.
+  - The other 44 are 38 seed-0 selection grids whose files were since regenerated, and 6 others.
+  - The 258 runs outside sweeps are ad hoc.
+- **Hours:**
+  - Run-hours = heartbeatAt − createdAt, wall clock.
+  - **GPU-hours are an ESTIMATE:** each run's share of min(N(t), 6), where N(t) is the number of
+    listed runs alive at time t on the 6-GPU box. That is GPU occupancy, since several agents share
+    one GPU.
+  - The estimate's total is 15,068 GPU-h, against the bound of 6 GPUs × the listing's span
+    (2026-07-28 to 12-21) = 21,050.
+- **Hardware (from the record, §13.x):** one machine with 6× NVIDIA RTX A6000 (48 GB).
+
+| | runs finished / listed | run-hours | GPU-hours (est.) |
+|---|---|---|---|
+| **Original study**, IQL: ladders and anchors | 4,047 / 4,110 | 25,990 | 3,869 |
+| Original study, IQL: controls and ablations | 1,124 / 1,124 | 6,529 | 1,603 |
+| Selection grids, seed 0 (files since regenerated) | 280 / 285 | 1,584 | 1,012 |
+| Held arms (BNN; ensemble CVaR), IQL: count and hours only | 124 / 128 | 706 | 508 |
+| **Replication**, IQL | 3,374 / 3,385 | 20,840 | 2,962 |
+| Normalization test, IQL | 1,156 / 1,156 | 7,091 | 1,008 |
+| **The 2 × 2**, IQL, so far | 259 / 302 | 1,704 | 241 |
+| **The 2 × 2, projected** to all 3,520 runs | | 21,936 | 2,803 |
+| Added-dataset selection, IQL (Study 2; locomotion and robomimic alignment) | 75 / 75 | 517 | 174 |
+| IQL runs outside sweeps (ad hoc), and 6 unmatched sweeps | 308 / 313 | 1,537 | 1,392 |
+| MR: selection trials / trained models | 520 / 923 | 96 / 143 | 48 / 43 |
+| PT: selection trials / trained models | 477 / 923 | 243 / 321 | 167 / 86 |
+| NMR: selection trials / trained models | 363 / 878 | 97 / 193 | 16 / 26 |
+| BNN (held), selection trials / trained: count and hours only | 362 / 156 | 1,335 / 623 | 1,290 / 623 |
+| **Total as listed** | 15,347 / 15,480 | 69,549 | 15,068 |
+
+**Per run:**
+- An IQL run of 1M steps takes **6.2 wall-clock hours** (the 2 × 2's finished mean, at about
+  160k steps/h), sharing its GPU with about six other runs.
+- That is **about 1 GPU-hour** of occupancy per run, about 9–10 per 10-seed cell.
+- A reward model trains in minutes: medians 7 min (MR), 15 min (PT) and 12 min (NMR), from the
+  check's replication timing.
+
+**The reward-model counts include every selection round** on W&B, the retired pre-§3.2.16 rounds
+among them. "Trained models" are all runs outside sweeps: the production models of seeds 0–10 and
+100–110 at every ladder level, plus re-trains.
+
+**IQL settings, the W&B side of §14.258's item 2:**
+- No IQL sweep on W&B sets any of the IQL settings, so every sweep runs the config file's values.
+- Every sweep is on an AntMaze config, except the 15 alignment sweeps (robomimic can, lift and
+  square; hopper and walker2d medium-replay), which are Study 2's selection, not AntMaze results.
+- The 258 ad hoc runs are not covered, because the lightweight listing has no per-run config.
+
+**Citable sentences:**
+- "All experiments ran on one machine with six NVIDIA RTX A6000 GPUs. The original study used
+  about 5,200 IQL runs and the replication about 4,500, the latter including the normalization
+  test. The 2 × 2 adds 3,520. Each run takes about 6 hours of wall-clock time, and several runs
+  share each GPU."
+- "In all, the IQL and reward-model runs logged to date occupied an estimated 15,000 GPU-hours
+  (about 70,000 run-hours). The 2 × 2 will add about 2,600."
+
+**Other runs:**
+- The positive control has no runs yet.
+- The C-lite diagnostics (project BNN-clite, 4 runs) are not in these projects.
