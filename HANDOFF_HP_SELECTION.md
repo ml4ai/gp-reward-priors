@@ -35311,3 +35311,41 @@ among them. "Trained models" are all runs outside sweeps: the production models 
 **Other runs:**
 - The positive control has no runs yet.
 - The C-lite diagnostics (project BNN-clite, 4 runs) are not in these projects.
+
+### 14.262 The compute table (author's request): `tab_app_compute.tex`
+
+**Table:** `results/paper/render_compute.py` renders `tab_app_compute.tex`, **368.91 pt**. It never
+touches W&B: it reads `snapshot_compute.json` and aggregates it with
+`compute_listing.aggregate`. That function is now factored out of `report`, whose output is
+unchanged. The table is written to the Research repo's `figures/generated/`, uncommitted.
+
+**Asserted:**
+- every listing category falls in exactly one row, and the rows' listed sums equal the listing's
+  totals;
+- the totals equal §14.261: 15,480 runs, 69,549 run-h and 15,068 GPU-h, with the 2 × 2 projected
+  at 21,936 run-h and 2,803 GPU-h.
+
+| | runs | run-hours | GPU-hours (est.) |
+|---|---|---|---|
+| **IQL:** Original, evaluation (ladders, anchors) | 4,110 | 25,990 | 3,869 |
+| Original, controls and ablations | 1,124 | 6,529 | 1,603 |
+| Original, selection grids | 285 | 1,584 | 1,012 |
+| Replication | 3,385 | 20,840 | 2,962 |
+| Replication, normalization test | 1,156 | 7,091 | 1,008 |
+| 2 × 2 (projected; 302 runs listed so far) | 3,520 | 21,936 | 2,803 |
+| Other | 516 | 2,760 | 2,073 |
+| **Reward models:** selection trials (MR, PT, NMR) | 1,360 | 436 | 232 |
+| Trained models (MR, PT, NMR) | 2,724 | 657 | 155 |
+| Other | 518 | 1,958 | 1,913 |
+| **Logged to date** | 15,480 | 69,549 | 15,068 |
+| **With the 2 × 2 completed** | 18,698 | 89,781 | 17,631 |
+
+**"Other":** arms and diagnostics outside this paper, and ad hoc runs.
+- For IQL: the held BNN and ensemble-CVaR arms, Study 2's alignment selection, and the ad hoc and
+  unmatched runs.
+- For reward models: the BNN's selection and training.
+- The paper's text names none of them. The footnote says only "outside this paper", which keeps
+  the hold: counts and hours only, no result.
+
+**Text to update in the paper:** §14.261's sentence "about 15,000 GPU-hours … the 2 × 2 will add
+about 2,600" agrees with the table: 17,631 − 15,068 = 2,563.
