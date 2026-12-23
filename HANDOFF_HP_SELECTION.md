@@ -35515,3 +35515,39 @@ latest files are unchanged.
     up. That is before the 01-18 cutoff and the 01-22 deadline.
 - **The readout:** 61 of the 2 × 2's cells are seen. Outstanding usable-dataset cells: 91 for
   sparsity and 120 for noise. Not READY.
+
+### 14.266 The ETA step lightened (author's go-ahead): `leak2x2_eta.py` reads light run listings
+
+**Why:** in chk1223 `leak2x2_eta` was the check's long pole. It ended 29 min after the last
+readout, because two of its parts listed runs with W&B's full run record (config, summary, system
+metrics).
+
+**Changed (`results/leak2x2_eta.py`):**
+- **`cell_durations`** now lists runs with the light listing (sweep, state, createdAt,
+  heartbeatAt; no config, no summary).
+  - Each cell's seeds and kind (maze; learned, ensemble or none) come from its sweep's own
+    parameters (`sweep_seed_cfgs`), read through `iql_sweeps`. In a check that is the shared
+    listing (§14.264), so it costs no extra W&B read.
+  - The grouping is factored out as `group_durations`: pure, and self-tested.
+- **`training_hours`** filters the reward-model runs to seeds 101–110 on the server
+  (`config.seed` between 101 and 110). It used to fetch every finished run and filter locally.
+  It still reads `_runtime`, so its numbers are exactly as before.
+
+**Checked against the old version, on live data:**
+
+| | new | old | result |
+|---|---|---|---|
+| `cell_durations` | **729 s** | 1,639 s | equal (below) |
+| `training_hours` | **499 s** | 2,094 s | **identical** (MR 0.122 h, PT 0.248 h, NMR 0.194 h) |
+
+- The first comparison differed by one cell: 116 against 117 large learned cells.
+- **The cause was timing, not the code.** The old version ran about 12 min after the new one, and
+  `yfrd05ii` (a large-play learned cell) finished at 21:04 UTC, between the two.
+- The new version, re-run, counts 117. Every kind now matches the old count: medium learned 118,
+  medium ens 38, large learned 117, large ens 38, medium none 16, large none 8.
+
+**Expected effect:** about 40 min less of the ETA step's serial W&B time (about 20 min per part
+→ about 8–12). With the readouts done in about an hour, the whole check should take a little over
+an hour. The next check's `timing.txt` will show it.
+
+`leak2x2_eta.py --selftest` passes.
