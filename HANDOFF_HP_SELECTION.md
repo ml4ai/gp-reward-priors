@@ -35405,3 +35405,74 @@ replication status (below). **No reading is due.** The latest files are unchange
    - `repl_readout status` prints the count of replication cells found against 332.
 3. Self-tests: a fake listing that skips a known id must yield it through the backfill, and the
    guard must fire on 331.
+
+### 14.264 §14.263's listing fix built (author's go-ahead), and the check cut from about 5 h to 1 h 36 m: `results/sweep_check.sh`
+
+**Why the check had grown to about 5 h** (chk1222, from its file times):
+- The parallel readouts took 1 h 50 m, as before.
+- The two steps added on 12-21 ran after them: `leak2x2_eta` (about 1 h 25 m) and the 2 × 2
+  extract plus status (about 1 h 40 m).
+- **Underneath, two kinds of repeated W&B work:**
+  - About 16 tools each listed every IQL sweep twice. One pass over about 1,100 sweeps takes
+    more than 10 minutes.
+  - Every tool re-downloaded the full history of every finished run it scored, on every check.
+    The 2 × 2 extract alone re-reads all 3,320 replication runs.
+
+**Built (pushed 4c261c1; every tool's self-test passes):**
+
+1. **The backfill by id**, in `phase2_sweeps.iql_sweeps`:
+   - Every sweep id ever listed is kept in `results/known_sweeps.json` (untracked; seeded with the
+     1,095 ids of §14.261's listing).
+   - A known id that no pass returned is fetched directly (`api.sweep(id)`), yielded like a listed
+     sweep, and named on stderr. Superseded sweeps are still skipped.
+   - The default file is used with a real `wandb.Api` only, so another tool's self-test with a
+     fake API never touches it.
+2. **The guards:**
+   - `repl_readout status` prints "REPLICATION CELLS FOUND: n of 332" and lists a missing cell as
+     NOT FOUND. It used to drop the line silently, which is how §14.263's skip showed up.
+   - `leak2x2_readout extract` refuses to write a snapshot short of any replication cell, naming
+     the missing ones.
+   - `repl_readout.expected_cells` counts 332.
+3. **One shared listing per check** (`IQL_SWEEP_LISTING`; `phase2_sweeps.py listing` builds it):
+   - Two passes plus the backfill, written once at the check's start. Every tool reads it through
+     `iql_sweeps`.
+   - Only each sweep's id and config (which never change) come from the file. Runs, states and
+     everything else are fetched live, by id, on first use (`_ListedSweep`).
+   - A sweep created during the check is seen at the next one.
+4. **A disk cache of finished runs' curves** (`iql_score.run_curve`, `results/.curve_cache/`,
+   untracked):
+   - Keyed on the run's path, its state and its history length. A run that is not finished, or
+     whose history grows, is fetched again.
+   - **Held arms are never written:** runs with `bnn_reward_model`, or an ensemble with
+     `mr_alpha` ≠ 0.
+   - `IQL_CURVE_CACHE=0` disables the cache. `IQL_CURVE_CACHE_VERIFY=1` fetches anyway and asserts
+     that the cached curve equals the live one.
+5. **`results/sweep_check.sh OUTDIR`: the standing check, in one script.**
+   - The listing, then every tool in parallel, the 2 × 2 ETA and extract included, then the
+     extract's status.
+   - `OUTDIR/timing.txt` records when each part ended. The output names are the same as before,
+     so diffs against older checks still work.
+
+**Verified (chk1222v, run right after chk1222):**
+- **1 h 36 m in all** (listing 16 min), against about 5 h. That run filled the cache (8,603 curves),
+  so the next check should be shorter still.
+- **Every readout matches chk1222 line for line**: control, leveling, register, rq1, rq1 noise,
+  rescale ×3, both ladders.
+- **The replication status:** 332 of 332 found, and `bptkboa9` is back (COMPLETE). The 2 × 2
+  extract found 332 replication cells.
+- **The backfill caught a real skip in its first run:** `mvs0yow1` (a seeds-101–110 PT
+  medium-play cell at index 0, without terminals) was missed by both passes and fetched by id.
+- **The cache is exact:**
+  - `leveling_readout` with the cache (11.6 min) and with `IQL_CURVE_CACHE_VERIFY=1` (22.1 min;
+    every curve fetched live and asserted equal to the cache) both reproduce chk1222v's output
+    line for line.
+  - The time left is the per-sweep run listing, which stays live by design.
+
+**The standing check is now:**
+
+    results/sweep_check.sh <scratchpad>/chkMMDD
+
+It is read only after its completion notification, as before.
+
+**ETA (chk1222v, 02:15 UTC):** the 2 × 2 has 50 cells seen, with 103 sparsity and 127 noise
+usable-dataset cells outstanding. Its dates are unchanged from §14.263.
