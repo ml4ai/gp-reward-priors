@@ -35476,3 +35476,42 @@ It is read only after its completion notification, as before.
 
 **ETA (chk1222v, 02:15 UTC):** the 2 × 2 has 50 cells seen, with 103 sparsity and 127 noise
 usable-dataset cells outstanding. Its dates are unchanged from §14.263.
+
+### 14.265 Sweep check 2026-12-23 (chk1223, the first with the curve cache filled): 1 h 31 m; the 2 × 2 at 52/352; no reading due
+
+**Timing (`timing.txt`):**
+- The listing took 7 min, against 16 min yesterday.
+- **Every readout was done 62 min after the start** (rq1 noise last). Yesterday's verification run
+  needed 81 min, and the old check about 1 h 50 m.
+- The whole check took **1 h 31 m**. The long pole is now `leak2x2_eta`, which ended 29 min after
+  the last readout.
+  - Its `cell_durations` and `training_hours` list every run since 12-01 (and every finished
+    reward-model run) with the full fragment, and the curve cache cannot help.
+  - The next easy cut would be a lighter run listing there. Not done; it is optional.
+
+**The box:** 41 running (between cells), median **164k steps/h**. Everything running belongs to the
+2 × 2. The 14 listing ghosts are unchanged.
+
+**Lanes:**
+- **The 2 × 2:** 62 of 352 files launched, **52 complete** (yesterday: 44 launched, 35 complete).
+  No duplicate files and no failed runs.
+  - XA: 7 complete. XB–XF: 6 each. XG–XI: 5 each. All nine lanes are now on the r128 level.
+- **Added-dataset selection:** 15/15 complete, unchanged.
+- **Replication:** 332/332 complete, unchanged.
+
+**Listing:**
+- 1,125 sweeps were listed. No sweep was skipped (the backfill fetched nothing), and no guard
+  fired.
+- The replication status found **332 of 332** cells, and the 2 × 2 extract 332 replication cells.
+
+**Readouts:** every readout is unchanged from chk1222v, line for line. **No reading is due.** The
+latest files are unchanged.
+
+**The 2 × 2:**
+- **ETA:**
+  - The lanes end between **2027-01-09 14:23 and 01-10 16:52 UTC**.
+  - The early three-dataset reading is possible from **2027-01-05 14:24 UTC**.
+  - The positive control's IQL ends **2027-01-14 19:59 UTC**, back from 01-15 02:32 as XC caught
+    up. That is before the 01-18 cutoff and the 01-22 deadline.
+- **The readout:** 61 of the 2 × 2's cells are seen. Outstanding usable-dataset cells: 91 for
+  sparsity and 120 for noise. Not READY.
