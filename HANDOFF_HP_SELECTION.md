@@ -35651,3 +35651,47 @@ is not yet built; I build it on the author's choice.
   - The positive control's IQL ends **2027-01-15 01:58 UTC**.
 - **The readout:** 78 of the 2 × 2's cells are seen. Outstanding usable-dataset cells: 75 for
   sparsity and 120 for noise. Not READY.
+
+### 14.269 §14.268's lost run: the box diagnostics (author), killed from outside mid-evaluation; `6zbdmzie` superseded; the repair waits for the author's choice
+
+**The author's box outputs (2026-12-24), for run `fg18b85u` (seed 103 of `6zbdmzie`):**
+1. **Agent log** (`leak2x2_sweeps/logs/agent_6zbdmzie_g3_a0.log`): the run was on **GPU 3**. The
+   log's tail is only "Target Goal" lines, with no error.
+2. **The run's `output.log`:** its tail is also only "Target Goal" lines, which IQL prints as it
+   builds evaluation environments. **No Python traceback.**
+3. **`pgrep -af fg18b85u`:** nothing. **No process of the run remains.**
+4. **The GPUs' error counters:** all six are clean. Uncorrectable errors 0, no pending page
+   retirement, no remapping failure.
+5. **`dmesg`:** no output. That is most likely the account's missing permissions, so it neither
+   confirms nor rules out the OOM killer.
+
+**Reading:**
+- The process died abruptly while building evaluation environments: no Python exception, and the
+  GPU is healthy.
+- That fits a kill from outside the process, such as the host's OOM killer or another SIGKILL,
+  rather than a fault in the run or the card.
+- §14.206 and §14.216's losses also left no `output.log` error. **The cause is not confirmed.**
+  It would need the kernel log.
+
+**Optional, read-only, if the account can read the kernel journal:**
+- `journalctl -k --utc --since "2026-12-24 13:30" --until "2026-12-24 13:50" | grep -i "oom\|killed process"`
+- The box's memory headroom now: `free -g`
+
+**Superseded (§14.73's standing rule):**
+- The author confirmed that no process remains, so by `wandb-crashed-may-be-labelling` the seed is
+  lost.
+- `6zbdmzie` is added to `results/superseded_sweeps.json` (now **21** entries), with the run, the
+  step, the time and the diagnostics.
+- The sweep's wave 2 (seeds 106–110) keeps running on XC, and the lane moves on when it ends. Every
+  readout now skips the sweep, so the cell reads "no evaluation sweep" until its re-run exists.
+  `phase2_sweeps.py --selftest` passes.
+
+**The repair, for the author to choose** (§14.268's table):
+- **(a), recommended:** one extra agent running the cell's 10 seeds in sequence.
+  - Done about 12-27/28, long before the early reading (about 01-05).
+  - Put it on **GPU 1 or 2**. Each carries 7 lanes' agents, against 8 on GPUs 0, 4 and 5. GPU 3 also
+    carries 7, but ran the lost run; its ECC is clean, and avoiding it costs nothing.
+- **(b):** a tenth 5-GPU lane, about 13 h. This breaks the nine-lane limit.
+- **(c):** wait for XD to end (about 01-09). The early reading slips about 5 days.
+- **If the cause is host memory,** (a) adds a little to it: one run on top of 45. The journal check
+  above would settle that first.
