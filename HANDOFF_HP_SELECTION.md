@@ -35750,3 +35750,18 @@ is not yet built; I build it on the author's choice.
 - The positive control's launcher counts queue scripts against its nine-lane limit, but it launches
   about 01-09, after XR has ended.
 - The next checks show XR in `lane_progress leak2x2`, and the ETA prints its end.
+
+### 14.271 DONE (author, on the box, 2026-12-24): repair lane XR launched on GPU 2
+
+- **The repair sweep is `ntx20q70`**, a fresh sweep of the unchanged file
+  `leak2x2_sweeps/idx7_cand_r64_antmaze_large_play_mr` (§14.73). It replaces the superseded
+  `6zbdmzie`.
+- Its first run, `664qs3go`, was created at 2026-12-24 22:12:01 UTC. It is labelling its dataset:
+  its heartbeat still equals its creation time, which is not a crash
+  (`wandb-crashed-may-be-labelling`).
+- **Expected end: about 2026-12-27 14:00 UTC.** One agent runs ten seeds, about 6.2 h each.
+- **At each check:**
+  - XR appears in `lane_progress leak2x2`, with one cell.
+  - The ETA prints XR's end.
+  - The cell reads INCOMPLETE until all ten seeds are done, then COMPLETE.
+  - A crash on XR follows the same rule as any other lane.
