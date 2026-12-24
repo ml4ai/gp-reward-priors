@@ -35551,3 +35551,32 @@ metrics).
 an hour. The next check's `timing.txt` will show it.
 
 `leak2x2_eta.py --selftest` passes.
+
+### 14.267 Sweep check 2026-12-24 (chk1224): 58 min; the 2 × 2 at 59/352; no reading due
+
+**Timing:**
+- **The whole check took 58 min**, against 1 h 31 m on 12-23 and about 5 h on 12-22.
+- The listing took 7 min. The ETA step was done at 36 min, against 1 h 46 m on 12-23 (§14.266).
+- The last tool to end was rq1 noise. The readouts and the 2 × 2 extract now end together.
+
+**The box:** 45 running, median **163k steps/h**. Everything running belongs to the 2 × 2.
+
+**Lanes:**
+- **The 2 × 2:** 68 of 352 files launched, **59 complete** (12-23: 62 launched, 52 complete). No
+  duplicate files and no failed runs.
+  - XA–XF: 7 complete each. XG–XH: 6 each. XI: 5.
+- **Added-dataset selection:** 15/15 complete. **Replication:** 332/332 complete. Both unchanged.
+
+**Listing:** 1,132 sweeps were listed. No sweep was skipped and no guard fired; replication cells
+found: 332 of 332.
+
+**Readouts:** every readout is unchanged from chk1223, line for line. **No reading is due.** The
+latest files are unchanged.
+
+**The 2 × 2:**
+- **ETA:**
+  - The lanes end between **2027-01-09 14:31 and 01-10 16:52 UTC**.
+  - The early three-dataset reading is possible from **2027-01-05 14:25 UTC**.
+  - The positive control's IQL ends **2027-01-14 19:48 UTC**.
+- **The readout:** 68 of the 2 × 2's cells are seen. Outstanding usable-dataset cells: 85 for
+  sparsity and 120 for noise. Not READY.
