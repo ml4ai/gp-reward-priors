@@ -35695,3 +35695,58 @@ is not yet built; I build it on the author's choice.
 - **(c):** wait for XD to end (about 01-09). The early reading slips about 5 days.
 - **If the cause is host memory,** (a) adds a little to it: one run on top of 45. The journal check
   above would settle that first.
+
+### 14.270 Repair (a) built (the author's choice): the one-agent repair lane XR, `queues/leak2x2_repair_launch.sh`
+
+**The author's box checks:**
+- `journalctl -k` needs privileges the account lacks, so the cause of §14.269's kill stays
+  unconfirmed.
+- `free -g`: 720 GB total, 129 used, **582 available**, no swap. Host memory is not short now. A
+  brief spike at 13:41 UTC cannot be ruled out without the kernel log, but one more run adds little
+  to it.
+
+**Built (iqlpref 9ee0b7f):**
+- **`queues/leak2x2_XR.txt`:** the repair lane's queue, holding one cell,
+  `idx7_cand_r64_antmaze_large_play_mr` (its lost sweep `6zbdmzie` is superseded, §14.269).
+- **`queues/leak2x2_repair_launch.sh`:**
+  - It runs `stage4_queue.sh "<GPU>" 1 <cells>` under nohup, with the log
+    `stage4_queue_XR.log`.
+  - That makes **one wandb agent on one GPU** (GPU 2 by default; `GPU=1` also fits). Started
+    without `--count`, the agent takes the grid's 10 seeds one after another, so the cell is re-run
+    whole, as a fresh sweep of the unchanged file (§14.73).
+  - **It launches nothing unless:**
+    - every queued cell's file exists;
+    - every queued cell has a superseded sweep in `results/superseded_sweeps.json` (so the box has
+      pulled);
+    - no XR queue runs and `stage4_queue_XR.log` does not exist;
+    - `nvidia-smi` finds the GPU.
+  - It then runs the queue's own `DRY_RUN`. `DRY_RUN=1` stops there and prints the command.
+  - Portable to bash 3 and 4. Tested on the Mac with a stand-in `nvidia-smi`: the dry run passes,
+    and it refuses a cell that is not superseded, an existing log, and a missing GPU.
+- **`results/leak2x2_eta.py`:**
+  - `repair_lanes()` reads `queues/leak2x2_XR*.txt`. Their cells are taken off their original
+    lanes' plans, since XC will not re-run the cell.
+  - Each repair lane is planned with one agent: ten waves, about 5× a cell's five-agent time.
+    `wave_remaining(..., agents=1)`.
+  - A repair lane's usable cells count toward the early reading. A repair lane is not a lane for
+    the positive control.
+  - Self-tested.
+- **`lane_progress.py`** needs no change. It picks up `leak2x2_XR.txt` through its `leak2x2_X?.txt`
+  pattern, and its duplicate check counts sweeps per file, where the superseded sweep is skipped.
+
+**Live ETA, with XR planned from now:**
+- **XR ends 2026-12-27 13:47 UTC**, about 2.6 days.
+- XC ends 2027-01-10 15:04, now without the cell. The other lanes are unchanged within hours.
+- **The early three-dataset reading stays at 2027-01-05 14:29 UTC.**
+- The positive control's IQL ends 2027-01-14 18:01 UTC.
+
+**Box commands** (from `~/iqlpref`, in `pt`):
+1. `git pull --recurse-submodules`
+2. `DRY_RUN=1 ./queues/leak2x2_repair_launch.sh`. It should end with "DRY RUN OK: would run …".
+3. `./queues/leak2x2_repair_launch.sh`. It should print "LAUNCHED lane XR on GPU 2".
+
+**While XR runs** (to about 12-27):
+- The box carries one queue script more than the nine lanes.
+- The positive control's launcher counts queue scripts against its nine-lane limit, but it launches
+  about 01-09, after XR has ended.
+- The next checks show XR in `lane_progress leak2x2`, and the ETA prints its end.
