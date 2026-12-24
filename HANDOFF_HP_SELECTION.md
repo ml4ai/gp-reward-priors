@@ -35580,3 +35580,74 @@ latest files are unchanged.
   - The positive control's IQL ends **2027-01-14 19:48 UTC**.
 - **The readout:** 68 of the 2 × 2's cells are seen. Outstanding usable-dataset cells: 85 for
   sparsity and 120 for noise. Not READY.
+
+### 14.268 Sweep check 2026-12-24 (b) (chk1224b): 1 h; THE 2 × 2'S FIRST LOST RUN, seed 103 of `6zbdmzie`; repair options for the author; no reading due
+
+**Timing:** 1 h 0 m (listing 7 min).
+
+**The box:** 45 running, median **162k steps/h**. Everything running belongs to the 2 × 2.
+
+**Lanes:**
+- **The 2 × 2:** 78 of 352 files launched, **69 complete** (12-24: 68 launched, 59 complete). No
+  duplicate files; **one failed run (below)**.
+  - XA–XF: 8 complete each. XG–XI: 7 each.
+- **Added-dataset selection:** 15/15 complete. **Replication:** 332/332 complete. Both unchanged.
+
+**Listing:** 1,142 sweeps were listed. None was skipped and no guard fired; replication cells
+found: 332 of 332.
+
+**Readouts:** every readout is unchanged from chk1224, line for line. **No reading is due.** The
+latest files are unchanged.
+
+**THE LOST RUN.** Cell `idx7_cand_r64_antmaze_large_play_mr` (lane XC; large-play, r64, candidate,
+MR), sweep **`6zbdmzie`**, still RUNNING.
+
+| seed | run | state | end (UTC) | step |
+|---|---|---|---|---|
+| 101, 102, 104, 105 | 9hq4gpvi, ipr8xmw8, a7i1uf0j, 237cc6u0 | finished | 16:04–16:23 | 1,000,000 |
+| **103** | **fg18b85u** | **crashed** | **heartbeat stopped 13:41:16** | **609,500** (2,438 history lines) |
+| 106–110 | 739v46ma, q2pbpbbk, eu26caei, j75tmeep, kd9ho2ne | running (wave 2) | | about 340–410k at 18:35 |
+
+- **This is not the labelling false alarm** (`wandb-crashed-may-be-labelling`). The run had
+  started, logged evaluations to step 609,500, and then stopped, about 5 h before the check.
+- No other run in the 2 × 2 failed, so it is one run, not §14.206's or §14.216's several runs at
+  one second.
+- **By that memory's rule, the seed is called lost only when its sweep has ended** (wave 2 ends
+  about 01:00 UTC 12-25) **or when the author confirms on the box that its process is gone.** So
+  `6zbdmzie` is **not** superseded yet.
+- A grid sweep does not re-run a crashed point. So the cell will end at 9 of 10 seeds and read
+  INCOMPLETE.
+- It is a **usable-dataset** cell (large-play), so **the early three-dataset reading (about 01-05)
+  needs it repaired.**
+
+**The standing rule (§14.73):** the sweep is superseded and the cell re-run whole, as a fresh
+sweep of the unchanged file. Three ways to schedule it, **for the author to choose**:
+
+| option | how | cell done | cost |
+|---|---|---|---|
+| **(a) RECOMMENDED** | **One extra agent on one GPU**, running the 10 seeds in sequence (about 6.2 h each). GPU 1, 2 or 3: these carry 7 of the 9 lanes' agents, against 8 on GPUs 0, 4 and 5. | about 2.6 days, so **about 12-27/28** | one run more than the box's 45, about 2% of its load; the nine-lane limit holds in spirit (a fifth of a lane) |
+| (b) | A tenth 5-GPU lane | about 13 h | breaks the nine-lane limit; about 10% slower for every run for 13 h |
+| (c) | Wait for the first lane to end (XD, about 01-09 14:00) and run it there | about 01-10 | **the early reading slips about 5 days, 01-05 → about 01-10**; the positive control competes for that lane |
+
+Under (a) the cell is done long before the early reading's other cells, so nothing slips. A
+launcher for it (one-GPU repair queue, refusing if the sweep is not superseded, with a dry run)
+is not yet built; I build it on the author's choice.
+
+**Box commands, read-only, for the cause and to confirm the process is gone** (from `~/iqlpref`):
+1. Which GPU and agent ran it, and the agent's last lines:
+   `grep -l fg18b85u leak2x2_sweeps/logs/agent_6zbdmzie_*.log | xargs -I{} sh -c 'echo == {}; tail -15 {}'`
+2. The run's own log tail: `tail -30 wandb/run-*-fg18b85u/files/output.log`
+3. That no process of it remains: `pgrep -af fg18b85u | grep -v pgrep`
+4. The GPUs' error counters, as in §14.216:
+   `nvidia-smi -q -d PAGE_RETIREMENT,ROW_REMAPPER,ECC | grep -i "pending\|failure\|uncorr" | sort | uniq -c`
+   and the kernel's view: `dmesg -T 2>/dev/null | grep -i "xid\|nvrm\|oom" | tail -10`
+   (this may need permissions the account lacks; skip it if so).
+
+**The 2 × 2:**
+- **ETA:**
+  - The lanes end between **2027-01-09 13:59 and 01-10 23:02 UTC**.
+  - The early three-dataset reading is possible from **2027-01-05 16:59 UTC**, assuming the
+    repair finishes before it.
+  - The positive control's IQL ends **2027-01-15 01:58 UTC**.
+- **The readout:** 78 of the 2 × 2's cells are seen. Outstanding usable-dataset cells: 75 for
+  sparsity and 120 for noise. Not READY.
