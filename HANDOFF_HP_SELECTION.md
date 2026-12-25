@@ -35765,3 +35765,100 @@ is not yet built; I build it on the author's choice.
   - The ETA prints XR's end.
   - The cell reads INCOMPLETE until all ten seeds are done, then COMPLETE.
   - A crash on XR follows the same rule as any other lane.
+
+### 14.272 Sweep check 2026-12-25 (chk1225): THE 2 × 2'S SECOND LOSS, `17y9a97o` (2 seeds); superseded; repair lane XS prepared (AUTHOR TO LAUNCH); lane_progress fixed; no reading due
+
+**Timing:** 59 min (listing 7 min).
+
+**The box:** 46 running (the nine lanes plus XR), median **161k steps/h**.
+
+**Lanes:**
+- **The 2 × 2:** 86 of 352 files launched, **75 complete** (chk1224b: 78 launched, 69 complete).
+- **XR** (`ntx20q70`): seed 1 of 10 finished, seed 2 running. It ends about **2026-12-27 15:14 UTC**.
+- **Replication:** 332/332 complete, unchanged.
+- **Added-dataset selection:** `lane_progress addsel` printed 14 of 15, against 15/15 before.
+  - **That was the tool's own double listing missing a sweep,** `gl2zy6rr` (hopper medium-replay,
+    seeds 201–205, FINISHED, 5 runs). It is not a lost cell.
+  - The check's shared listing missed it too, and its backfill fetched it by id
+    (`iql_sweeps: gl2zy6rr missed by the listing (2 passes), fetched by id`).
+  - **Fixed:** `lane_progress.py` now lists through `iql_sweeps` (below).
+
+**Readouts:**
+- Every readout is unchanged from chk1224b, line for line, except two lines of the register: the
+  same "?? gl2zy6rr: matches 0 spec entries" note, moved down because the backfill now yields that
+  sweep last.
+- **No reading is due.** The latest files are unchanged.
+
+**THE SECOND LOSS: `17y9a97o`** (`idx7_std_r128_antmaze_medium_diverse_ens_mean`, lane XH), now
+FINISHED with 8 of 10 runs.
+
+| seed | run | state | created (UTC) | heartbeat | step |
+|---|---|---|---|---|---|
+| 101–107, 110 | | finished | | | 1,000,000 |
+| **108** | **7cgzy6qm** | **crashed** | 2026-12-24 20:17:25 | = created | none |
+| **109** | **tujqnwwo** | **crashed** | 2026-12-24 20:20:41 | = created | none |
+
+- **The signature is the labelling one** (no heartbeat, no step). But the sweep has ended, so by
+  `wandb-crashed-may-be-labelling` the seeds are lost. Two more facts make it firm:
+  - **Their agents died with them.** Seed 108 started when seed 103 finished (20:17), and seed 109
+    when seed 104 finished (20:20). Seed 110 was left unassigned until 20:42, when the agent of
+    seed 102 took it. A live agent takes the next grid point at once, so the agents of 108 and 109
+    were gone.
+  - **XH has moved on.** Its queue waits for every agent of a sweep to exit before the next cell,
+    and its next cell (`idx7_cand_r64_antmaze_medium_diverse_pt`) is running.
+- **The pattern across both losses:**
+  - Each time a process (here an agent with its run) was killed without a trace. §14.269's run
+    died mid-evaluation; these two died at their start, three minutes apart.
+  - The cause is still unknown: the kernel log is not readable, memory headroom is 582 GB, and the
+    GPUs are clean.
+  - Both cells here are ensemble-mean cells, whose labelling loads 981 MR snapshots per model
+    (§14.258). That makes a memory spike at the start of labelling a candidate, but it is not
+    shown.
+- **Superseded:** `17y9a97o` is added to `results/superseded_sweeps.json` (now **22** entries).
+- **Medium-diverse is a usable dataset, so the early reading needs this cell.**
+
+**Repair lane XS (option (a) again, prepared; the author launches):**
+- `queues/leak2x2_XS.txt` holds the one cell. Launch it with the same launcher, `LANE=XS GPU=1`.
+- It is planned for **GPU 1**: GPU 2 holds XR, GPU 3 lost §14.269's run, and GPU 1 carries 7 lanes'
+  agents.
+- The dry run passes, on the Mac with a stand-in `nvidia-smi`.
+- **If launched now: about 63 h** (one agent; 5 × the ensemble cell's 12.6 h), so **about 12-27
+  21:00 UTC**. That is long before the early reading.
+- The box would then carry two repair agents beside the nine lanes: 47 runs, about 4% above the
+  nine lanes' load, for about 2.6 days.
+
+**Fixed this check (iqlpref):**
+- **`lane_progress.py` lists through `phase2_sweeps.iql_sweeps`.** It used to read the listing
+  twice itself. It now gets the shared listing in a check, the backfill by id, and the superseded
+  skip.
+  - A cell queued in a repair lane is shown on that lane, and on its original lane as "moved to
+    repair: <cell> -> XR". It is no longer double-counted as running there.
+  - A queue is a repair queue when its header says "repair lane".
+  - New `--selftest`, which passes.
+- **`leak2x2_eta.repair_lanes`** uses the same header rule. It used to accept only `XR*` names; it
+  now finds XR and XS. Self-tested.
+
+**A correction to §14.268–§14.269:**
+- The check `pgrep -af fg18b85u` cannot see a run: the run id is not on the process's command line
+  (`wandb agent` passes it in the environment). Its empty output therefore confirmed nothing.
+- §14.269's call of that seed as lost stands on other evidence: its heartbeat stopped mid-training
+  five hours before, and its agent moved on.
+- **To confirm a run's process is gone, use (Linux, own processes):**
+  `for p in $(pgrep -f iql_eval.py); do tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -q "WANDB_RUN_ID=<run>" && echo "$p alive"; done`
+  No output means no process of that run.
+
+**The 2 × 2:**
+- **ETA:**
+  - The lanes end between **2027-01-09 14:23 and 01-10 23:30 UTC**.
+  - The early three-dataset reading is possible from **2027-01-05 14:06 UTC**, with XR and XS done
+    long before it.
+  - The positive control's IQL ends **2027-01-15 02:27 UTC**.
+- **The readout:** 86 of the 2 × 2's cells are seen. Outstanding usable-dataset cells: 69 for
+  sparsity and 120 for noise. Not READY.
+
+**Box commands** (from `~/iqlpref`, in `pt`):
+1. `git pull --recurse-submodules`
+2. Optional, that no process of the two runs remains:
+   `for p in $(pgrep -f iql_eval.py); do tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -q "WANDB_RUN_ID=7cgzy6qm\|WANDB_RUN_ID=tujqnwwo" && echo "$p alive"; done`
+3. `DRY_RUN=1 LANE=XS GPU=1 ./queues/leak2x2_repair_launch.sh`. It should end with "DRY RUN OK".
+4. `LANE=XS GPU=1 ./queues/leak2x2_repair_launch.sh`. It should print "LAUNCHED lane XS on GPU 1".
