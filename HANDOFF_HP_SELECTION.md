@@ -35862,3 +35862,14 @@ FINISHED with 8 of 10 runs.
    `for p in $(pgrep -f iql_eval.py); do tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -q "WANDB_RUN_ID=7cgzy6qm\|WANDB_RUN_ID=tujqnwwo" && echo "$p alive"; done`
 3. `DRY_RUN=1 LANE=XS GPU=1 ./queues/leak2x2_repair_launch.sh`. It should end with "DRY RUN OK".
 4. `LANE=XS GPU=1 ./queues/leak2x2_repair_launch.sh`. It should print "LAUNCHED lane XS on GPU 1".
+
+### 14.273 DONE (author, on the box, 2026-12-25): repair lane XS launched on GPU 1
+
+- **The repair sweep is `n4udi47i`**, a fresh sweep of the unchanged file
+  `leak2x2_sweeps/idx7_std_r128_antmaze_medium_diverse_ens_mean` (§14.73). It replaces the
+  superseded `17y9a97o`.
+- Its first run, `fxuhia1r`, was created at 2026-12-25 16:39:08 UTC. It is labelling its dataset:
+  its heartbeat still equals its creation time, which is not a crash.
+- **Expected end: about 2026-12-28 07:30 UTC.** One agent runs ten seeds, about 6.3 h each.
+- **XR** (`ntx20q70`) is still expected to end about 12-27 15:00 UTC.
+- The box now carries the nine lanes plus two repair agents, 47 runs, until XR ends.
