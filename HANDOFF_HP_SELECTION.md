@@ -35915,3 +35915,36 @@ FINISHED with 8 of 10 runs.
   - The positive control's IQL ends **2027-01-14 20:05 UTC**.
 - **The readout:** 95 of the 2 × 2's cells are seen. Outstanding usable-dataset cells: 61 for
   sparsity and 120 for noise. Not READY.
+
+### 14.275 Sweep check 2026-12-26 (chk1226): 1 h; the 2 × 2 at 102/352; XR at 6 of 10, XS at 3 of 10; no reading due
+
+**Timing:** 60 min (listing 7 min).
+
+**The box:**
+- 47 running (the nine lanes, XR and XS), median **158k steps/h**.
+- **That is 0.5k above the 157.5k floor.** The two repair agents cost about what §14.272 expected,
+  and the box stays within the rule.
+- XR ends tomorrow, which takes one run away.
+
+**Lanes:**
+- **The 2 × 2:** 113 of 352 files launched, **102 complete** (chk1225b: 95 launched, 84 complete). No
+  duplicate files and no failed runs. All nine lanes are now on the r32 level.
+- **XR** (`ntx20q70`): **6 of 10** seeds finished, the seventh running. It ends about **12-27 14:45
+  UTC**.
+- **XS** (`n4udi47i`): **3 of 10** seeds finished, the fourth running. It ends about **12-28 07:40
+  UTC**.
+- **Added-dataset selection:** 15/15 complete. **Replication:** 332/332 complete. Both unchanged.
+
+**Listing:** 1,179 sweeps were listed. The backfill fetched nothing this time, and no guard fired;
+replication cells found: 332 of 332.
+
+**Readouts:** every readout is unchanged from chk1225b, line for line. **No reading is due.** The
+latest files are unchanged.
+
+**The 2 × 2:**
+- **ETA:**
+  - The lanes end between **2027-01-09 15:41 and 01-10 17:26 UTC**.
+  - The early three-dataset reading is possible from **2027-01-05 14:47 UTC**.
+  - The positive control's IQL ends **2027-01-14 20:42 UTC**.
+- **The readout:** 113 of the 2 × 2's cells are seen. Outstanding usable-dataset cells: 43 for
+  sparsity and 120 for noise. Not READY.
