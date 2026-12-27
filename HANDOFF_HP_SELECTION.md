@@ -35948,3 +35948,44 @@ latest files are unchanged.
   - The positive control's IQL ends **2027-01-14 20:42 UTC**.
 - **The readout:** 113 of the 2 × 2's cells are seen. Outstanding usable-dataset cells: 43 for
   sparsity and 120 for noise. Not READY.
+
+### 14.276 The W&B backup refreshed (author ran it on the box, 2026-12-27 01:44–02:58 UTC, `--verify 2`; iqlpref `66a9653`): complete, 2 IQL runs failed to copy
+
+**`MANIFEST.json`:**
+- **`"complete": true`, `"stopped": null`, 2 errors.**
+- **16,350 runs and 1,232 sweeps in 8 projects** (up from 11,254 / 713 in 7 projects on 11-24,
+  §14.167; BNN-clite is new).
+- The box's wandb is 0.21.1. The open-file limit was 1,048,576 (§14.140's fix).
+- For every project, copied + unchanged (`skipped`) + failed = runs listed.
+
+| project | runs | copied | unchanged | failed | sweeps | history verified |
+|---|---|---|---|---|---|---|
+| IQL-pref | 11,745 | 4,627 | 7,116 | **2** | 1,184 | 2 runs, 0 mismatches |
+| MR-training | 1,443 | 0 | 1,443 | 0 | 12 | 2, 0 |
+| PT-training | 1,400 | 0 | 1,400 | 0 | 12 | 2, 0 |
+| NMR-training | 1,241 | 0 | 1,241 | 0 | 8 | 2, 0 |
+| BNN-training | 518 | 0 | 518 | 0 | 16 | 2, 0 |
+| BNN-clite | 4 | 4 | 0 | 0 | 0 | 2, 0 |
+| NMR-timing | 1 | 0 | 1 | 0 | 0 | 1, 0 |
+| BB-training | 0 | | | | | |
+
+- **Local files:** all four (`exp/rq1_accuracy.json`, `exp/rq1_accuracy_repl.json`,
+  `exp/leak_audit.txt`, `exp/goal_check.txt`).
+- **What it now holds:**
+  - Study 1, the post-hoc ablation, the replication and its normalization test, all final;
+  - the added-dataset selection (step 1);
+  - C-lite;
+  - the 2 × 2 as of 12-27 02:58 UTC (102+ of 352 cells), still running;
+  - the repair lanes XR and XS, still running.
+- **The 2 failed runs:** which runs they are is in `index/errors.csv` on the box, not yet seen
+  here. A backup rerun retries them, since it copies only failed, new or changed runs.
+  - Likely live 2 × 2 runs that changed while being copied, or a transient W&B error. Not
+    confirmed.
+  - Nothing of Study 1 or the replication can be among them unless errors.csv says so: those runs
+    are finished and were copied, unchanged, in the 11-24 and 11-28 backups.
+
+**Box commands** (from `~/iqlpref`, in `pt`):
+1. Which two failed, and why: `cat /media/mule/scratch/loren/wandb_backup/index/errors.csv`
+2. Retry them (IQL-pref only; incremental, so only the 2 and any runs changed since):
+   `OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 nohup python results/wandb_backup.py --projects IQL-pref --verify 2 > /media/mule/scratch/loren/wandb_backup_retry.log 2>&1 &`
+3. Afterwards: `tail -3 /media/mule/scratch/loren/wandb_backup_retry.log`
