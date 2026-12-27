@@ -36022,3 +36022,14 @@ latest files are unchanged.
    `OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 nohup python results/wandb_backup.py --projects IQL-pref --verify 2 > /media/mule/scratch/loren/wandb_backup_retry.log 2>&1 &`
 3. Afterwards: `tail -3 /media/mule/scratch/loren/wandb_backup_retry.log`. It should end with
    "0 error(s)", and `index/errors.csv` should have its header only.
+
+### 14.278 DONE (author, on the box, 2026-12-27): the backup's retry is clean
+
+**`--projects IQL-pref --verify 2`** (iqlpref with §14.277's fix):
+- **IQL-pref: 11,885 runs, 189 copied, 11,696 unchanged, 0 failed. 1,197 sweeps.** History
+  verified on 2 runs, 0 mismatches.
+- The 189 copied are the two runs of §14.277 plus the 2 × 2 and repair-lane runs new or changed
+  since §14.276.
+- **On disk: 16,492 runs and 1,245 sweeps in 8 projects. 0 errors.**
+
+The W&B backup is now complete and current. It covers every project, as of the retry (2026-12-27).
