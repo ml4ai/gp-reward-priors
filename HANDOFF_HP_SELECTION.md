@@ -35989,3 +35989,36 @@ latest files are unchanged.
 2. Retry them (IQL-pref only; incremental, so only the 2 and any runs changed since):
    `OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 nohup python results/wandb_backup.py --projects IQL-pref --verify 2 > /media/mule/scratch/loren/wandb_backup_retry.log 2>&1 &`
 3. Afterwards: `tail -3 /media/mule/scratch/loren/wandb_backup_retry.log`
+
+### 14.277 §14.276's two backup errors: a `wandb_backup.py` bug on runs killed before `wandb.init`; fixed
+
+**`index/errors.csv` (author):** the two failed runs are **`7cgzy6qm` and `tujqnwwo`**, both with
+`TypeError: 'NoneType' object is not subscriptable`. They are seeds 108 and 109 of the superseded
+`17y9a97o` (§14.272), killed at their start: no history, no heartbeat after creation.
+
+**Cause (reproduced on the Mac):**
+- The run's fingerprint and its (empty) history read fine.
+- **`run.files()` fails inside wandb's own pager** (`paginator._load_page`: `self.more` subscripts a
+  `None` response) for a run that never uploaded a file.
+- `backup_run` let that error fail the whole run. `retry` also retried it three times with back-off,
+  about 90 s per run, before it failed.
+
+**Fixed (`results/wandb_backup.py`, iqlpref f9b4940):**
+- A `TypeError` from the file listing is caught. The run is backed up with its metadata and empty
+  history and no files, and `run.json` gains `"files_error"`, which says why.
+  - `"files_error"` is null for every normal run. Earlier `run.json` files lack the field.
+- `retry` re-raises a `TypeError` at once, with no back-off: it is a shape error, never a transient
+  one.
+
+**Tested against W&B:**
+- `7cgzy6qm` and `tujqnwwo` are now copied: 0 history rows, `files_error` set. A second pass skips
+  both, since their fingerprints are unchanged.
+- A normal finished run (`cvr9wi1d`, seed 101 of the same sweep) copies its 4,000 rows as before,
+  and a second pass skips it.
+
+**Box commands** (from `~/iqlpref`, in `pt`):
+1. `git pull --recurse-submodules`
+2. Retry the two (IQL-pref only; incremental):
+   `OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 nohup python results/wandb_backup.py --projects IQL-pref --verify 2 > /media/mule/scratch/loren/wandb_backup_retry.log 2>&1 &`
+3. Afterwards: `tail -3 /media/mule/scratch/loren/wandb_backup_retry.log`. It should end with
+   "0 error(s)", and `index/errors.csv` should have its header only.
