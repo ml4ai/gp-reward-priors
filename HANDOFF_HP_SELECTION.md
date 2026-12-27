@@ -36106,3 +36106,14 @@ latest files are unchanged.
 1. `git pull --recurse-submodules`
 2. `DRY_RUN=1 LANE=XT GPU=2 ./queues/leak2x2_repair_launch.sh`. It should end with "DRY RUN OK".
 3. `LANE=XT GPU=2 ./queues/leak2x2_repair_launch.sh`. It should print "LAUNCHED lane XT on GPU 2".
+
+### 14.280 DONE (author, on the box, 2026-12-27): repair lane XT launched on GPU 2
+
+- **The repair sweep is `lo3a1spu`**, a fresh sweep of the unchanged file
+  `leak2x2_sweeps/idx7_std_r16_antmaze_medium_play_pt` (§14.73). It replaces the superseded
+  `sa18ukus`.
+- Its first run, `1bu8whx4`, was created at 2026-12-27 22:48:19 UTC. It is labelling its dataset:
+  its heartbeat still equals its creation time, which is not a crash.
+- **Expected end: about 2026-12-30 13:00 UTC.** One agent runs ten seeds, about 6.2 h each.
+- **XS** (`n4udi47i`) is still expected to end about 12-28 07:00 UTC. Until then the box carries
+  47 runs, then 46.
