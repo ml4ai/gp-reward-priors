@@ -36033,3 +36033,76 @@ latest files are unchanged.
 - **On disk: 16,492 runs and 1,245 sweeps in 8 projects. 0 errors.**
 
 The W&B backup is now complete and current. It covers every project, as of the retry (2026-12-27).
+
+### 14.279 Sweep check 2026-12-27 (chk1227): XR DONE; THE 2 × 2'S THIRD LOSS, `sa18ukus` (1 seed); superseded; repair lane XT prepared (AUTHOR TO LAUNCH); no reading due
+
+**Timing:** 61 min (listing 7 min).
+
+**The box:** 45 running (the nine lanes and XS; XR has ended), median **162k steps/h**.
+
+**Lanes:**
+- **The 2 × 2:** 131 of 352 files launched, **121 complete** (chk1226: 113 launched, 102
+  complete).
+- **XR DONE:** `ntx20q70` has all 10 seeds finished, so `idx7_cand_r64_antmaze_large_play_mr` is
+  complete. **The first lost cell is repaired.**
+- **XS** (`n4udi47i`): 8 of 10 seeds finished, the ninth running. It ends about **12-28 07:00 UTC**.
+- **Added-dataset selection:** 15/15. **Replication:** 332/332. Both unchanged.
+
+**Listing:** 1,197 sweeps were listed. The backfill fetched nothing, and no guard fired;
+replication cells found: 332 of 332.
+
+**Readouts:** every readout is unchanged from chk1226, line for line. **No reading is due.** The
+latest files are unchanged.
+
+**THE THIRD LOSS: `sa18ukus`** (`idx7_std_r16_antmaze_medium_play_pt`, lane XD).
+
+| seed | run | state | created (UTC) | heartbeat | step |
+|---|---|---|---|---|---|
+| 101, 102, 104, 105, 106 | | finished | | | 1,000,000 |
+| **103** | **nk35h9l3** | **crashed** | 2026-12-27 11:10:06 (wave 1) | = created | none |
+| 107–110 | | running (wave 2) | | | about 865–955k at the check |
+
+- **Lost by the rule.** W&B shows the sweep FINISHED: every grid point is dispatched, though four
+  runs still run. More decisive, **the run's agent survived and took seed 106 at 11:14:01**, four
+  minutes later. An agent takes the next point only after its run's process has exited.
+- **This loss differs from §14.272's:** there the agents died with their runs; here only the run
+  did.
+- **The three events so far:**
+
+  | when (UTC) | sweep | cell | what died |
+  |---|---|---|---|
+  | 12-24 13:41 | `6zbdmzie` | MR, large-play | one run, mid-evaluation at step 609,500 |
+  | 12-24 20:17 and 20:20 | `17y9a97o` | ensemble mean, medium-diverse | two runs, each at its start, with its agent |
+  | 12-27 11:10 | `sa18ukus` | PT, medium-play | one run, at its start (wave 1) |
+
+  - Two of the three began at a run's start, during labelling. This one is a PT cell, with no
+    ensemble's 981 snapshots to load, so the memory-spike idea for the ensemble alone (§14.272)
+    does not cover it.
+  - **The cause is still unknown.** The kernel log is the one place it would show, and the
+    account cannot read it.
+- **Superseded:** `sa18ukus` is added to `results/superseded_sweeps.json` (now **23** entries).
+  Medium-play is a usable dataset, so the early reading needs this cell.
+
+**Repair lane XT (option (a) again; prepared, the author launches):**
+- `queues/leak2x2_XT.txt` holds the one cell. Launch it with the same launcher, `LANE=XT GPU=2`,
+  on the GPU XR has freed.
+- The dry run passes (Mac, stand-in `nvidia-smi`). `repair_lanes()` and `lane_progress` both find
+  XR, XS and XT.
+- **If launched about 23:00 UTC 12-27: about 62 h**, ending about **12-30 13:00 UTC**. That is
+  before the early reading.
+- The box then carries the nine lanes plus XS (to 12-28) and XT: 47 runs, then 46.
+
+**The 2 × 2:**
+- **ETA:**
+  - The lanes end between **2027-01-09 15:50 and 01-10 17:42 UTC**.
+  - The early three-dataset reading is possible from **2027-01-05 15:12 UTC**.
+  - The positive control's IQL ends **2027-01-14 21:02 UTC**.
+- **The readout:** 131 of the 2 × 2's cells are seen. Outstanding usable-dataset cells: 24 for
+  sparsity and 120 for noise. Not READY.
+- **The sparsity ladders are nearly done on the usable datasets** (24 cells left). Noise starts
+  next.
+
+**Box commands** (from `~/iqlpref`, in `pt`):
+1. `git pull --recurse-submodules`
+2. `DRY_RUN=1 LANE=XT GPU=2 ./queues/leak2x2_repair_launch.sh`. It should end with "DRY RUN OK".
+3. `LANE=XT GPU=2 ./queues/leak2x2_repair_launch.sh`. It should print "LAUNCHED lane XT on GPU 2".
