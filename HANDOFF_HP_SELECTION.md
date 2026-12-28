@@ -36270,3 +36270,86 @@ copied to `results/paper/out/icml/`.
 **The cut control (inset), seeds 1–10 means at L10, points:**
 - Motion: 13.4 as run, 0.1 cut at 1,000.
 - MR: 11.4 as run, 2.4 cut at 1,000.
+
+### 14.285 §14.242 item 2 BUILT for §14.283's sparsity reading: `leak2x2_readout.py item2 --ladder sparsity|noise`; (ii) asserted live; waits for the cells
+
+**Also done this turn (the author's word, "Commit and push the figure"):**
+- `fig_overview_a.pdf` (§14.284) is committed and pushed in ml4ai/Research (19e1f6b).
+- `leak2x2_eta.py` now prints **"THE SPARSITY-ONLY READING: possible from …"**: when every
+  usable-dataset sparsity and reference cell, the repairs included, is done (§14.283 item 3). It is
+  self-tested and pushed (60507d7). The first live date comes at the next check.
+
+**The command:** `results/leak2x2_readout.py item2 --ladder sparsity` (iqlpref, this section's
+commit). It reads the committed `snapshot_2x2.json`, so run `extract` first.
+
+**What it does, in §14.283's order:**
+1. **(ii) first, whatever the 2 × 2's state.** The rule-N arms (the replication's own cells) go
+   through `rq1_readout.run` and must reproduce the registered replication reading exactly. That
+   is every verdict, and every pooled estimate and p of the manipulation check, (a), (b) and (c),
+   asserted with `render_verdicts.assert_matches` against `repl_rq1_readout_latest.txt` (§14.201)
+   or `repl_rq1n_readout_latest.txt` (§14.226). The same arms also go through the subset form below
+   and must reproduce it too.
+2. **If any usable-dataset cell, or the index-7 task reward on a usable dataset, is not complete:**
+   it prints NOT YET and the outstanding cells, then stops. **Nothing of the index-7 arms is
+   computed before then.** There is no partial mode.
+3. **When complete, it prints "THREE-DATASET READING, SPARSITY ONLY"** (the noise label is "…,
+   NOISE"), followed by:
+   - **MR's and the averaging ensemble's verdicts under index 7 (item 2(i)), and their Δa,** with
+     usability, the manipulation check, (a), (b), (c) and their pooled and per-dataset intervals;
+   - then PT's and NMR's;
+   - Δstd for every family;
+   - the references in every cell;
+   - the per-dataset rows;
+   - the (ii) line;
+   - the rule-N verdicts.
+
+   No branch is labelled.
+
+**Item 2(i): how the index-7 reading is made.**
+- **Inputs:** without terminals × index 7 is the candidate, and with terminals × index 7 the
+  standard. The task reward at index 7 (without terminals) sets usability. Zero and the
+  mean-constant are constants, so index-free, and are the replication's own cells. The
+  accuracies A are the replication's (`snapshot_scoring.json` `accuracy_repl`), because the 2 × 2
+  uses the replication's reward models.
+- **The early (three-dataset) form:**
+  - `rq1_readout`'s own `usability` and `read_family` run with its module-level `VARIANTS` limited
+    to the datasets whose 2 × 2 cells and index-7 task reward are complete.
+  - The manipulation check is then recomputed **over all four datasets** from the accuracies
+    alone, exactly as `family_units` computes A and as the registered reading pools it ("all 4
+    variants"). If the three datasets' own check would reject differently, the verdict's FLAGGED
+    status follows the four-dataset check and the output says so.
+- **When large-diverse is complete:** the unmodified `rq1_readout.run` is used.
+- **Self-tested on synthetic data:** with large-diverse complete but unusable, the early form
+  equals `rq1_readout.run` exactly, in every verdict, every (a) and (b) estimate and p, the
+  four-dataset manipulation check and (c).
+- **Checked live on real data:** on the rule-N arms, the subset form over the usable datasets
+  reproduces §14.201 and §14.226 (step 1 above).
+
+**Items (iii)–(v):**
+- **Δa and Δstd** are the existing `reading()`'s `d_without` and `d_with`: per unit, index 7 minus
+  rule N, pooled over the replication's usable datasets with exact stratified intervals, and per
+  dataset with exact 10-seed intervals.
+- **The references** are the existing reference table: task and motion in all four cells, zero in
+  both terminal arms.
+- All are reported in points: sparsity per halving (×100), noise per 10% flipped (×10).
+
+**Tables** (written only from a complete reading):
+
+| file | what | width, worst case (two-digit negatives, longest verdicts) |
+|---|---|---|
+| `tab_2x2_table4_onecol.tex` | Table 4: per family and ladder, the pooled slope in each of the four cells (points); verdict under N and 7 (S / -- / F) | **223.76 pt** (column 234.88), with 5-pt column gaps |
+| `tab_2x2_table4_full.tex` | the same with exact intervals | **477.79 pt** (full 487.82) |
+| `tab_2x2_appendix_<ladder>.tex` | the full 2 × 2 per dataset and pooled: N, 7 and 7 − N, with and without terminals, intervals; usability marked; the index-1 medium-play note | **473.12 pt** (full width), with 5-pt column gaps |
+| `tab_2x2_refs.tex` | the references | as before |
+
+Table 4 holds the ladders read so far: sparsity now, noise added at its reading.
+
+**Live now** (snapshot 12-28 18:53):
+- Sparsity: **NOT YET, 7 usable-dataset cells outstanding.** These include XT's
+  `with7 medium-play PT r16` (3/10), three ensemble r16 cells, two NMR r16 cells, and
+  `with7 large-play ENS_MEAN r128` at 9/10.
+- That last cell (on XI) **needs a look at the next check:** its tenth seed was likely still
+  running at extract time. If the sweep has ended with 9, it is a fourth loss.
+- **(ii) passes on both ladders.**
+
+`leak2x2_readout.py --selftest` passes.
