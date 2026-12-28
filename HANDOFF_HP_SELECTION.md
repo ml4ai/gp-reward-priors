@@ -36151,3 +36151,32 @@ latest files are unchanged.
     READY.
   - The sparsity side of the early reading is about two days of the lanes, and XT, away. The noise
     side sets the early reading's date.
+
+### 14.282 REQUEST (ICML thread, 2026-12-28): Figure 1 panel (a), the movement heuristic by normalization index
+
+**Why.** The author adopted the revised organization report on 2026-12-28 (ICML
+`WRITING_PLAN.md` decisions 2 and 16-19). Figure 1 is now two panels in Section 4. Panel
+(b) is a TikZ map and holds no data. Panel (a) needs data and comes from the pipeline.
+MR's sparsity ladder (`fig_mr_ladder_onecol.pdf`) stays as it is; it has moved to appendix G.
+
+**Panel (a): what it shows.**
+- The movement heuristic's policy score **without terminals** at each normalization index
+  0-7, per dataset (four lines or marker series, one per dataset), in points (0-100).
+- **The same values as `tab_app_normgrid.tex`'s without-terminals heuristic entries**
+  (`snapshot_grids.json`, §14.245), so the figure and appendix B agree number for number.
+- Indices 6 and 7 marked as a shaded band or bracket, labelled "reads the terminals".
+- **Inset (or a small right-hand subpanel):** the fixed-length-cut control on large-diverse,
+  §14.86 / Table 1(b): the heuristic as run against cut every 1,000 steps only (13.4 vs 0.1)
+  and MR (11.4 vs 2.4), as paired bars or dots, from `snapshot` values that Table 1(b)
+  already renders.
+
+**Format.**
+- One column at its final size, 3.25 in wide, about 1.5-1.7 in tall (no `width=` in the
+  LaTeX), the same fonts, sizes and palette as `fig_replication_full.pdf`, Type-1 fonts.
+- Output `figures/generated/fig_overview_a.pdf` in the Research repo's `icml2027/`, via a
+  renderer beside the others (for example `render_overview.py --target icml`).
+- No caption text in the PDF; the caption lives in `04-goal-leakage.tex`.
+- Please report the range per dataset at indices 0-5 and at 6-7 so the caption's "13 to 41"
+  and "at most 12" can be checked against it.
+
+**After delivery** the ICML thread replaces the placeholder `\fbox` in Figure 1 with the PDF.
