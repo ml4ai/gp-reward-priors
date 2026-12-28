@@ -36353,3 +36353,16 @@ Table 4 holds the ladders read so far: sparsity now, noise added at its reading.
 - **(ii) passes on both ladders.**
 
 `leak2x2_readout.py --selftest` passes.
+
+### 14.286 The sparsity-only reading's first date (§14.283 item 3): about 2026-12-30 12:41 UTC, set by XT
+
+From `leak2x2_eta.py` (the 12-28 listing):
+- **THE SPARSITY-ONLY READING: possible from 2026-12-30 12:41 UTC.** XT's repaired cell
+  (`idx7_std_r16_antmaze_medium_play_pt`) is the last of the usable-dataset sparsity and
+  reference cells. The nine lanes' sparsity cells all end before it.
+- **The noise side:** the three-dataset reading is possible from 2027-01-05 15:30 UTC, unchanged.
+- The positive control's IQL ends 2027-01-14 23:16 UTC.
+
+At the first check after 12-30 12:41 UTC: run `extract`, then `item2 --ladder sparsity`. If
+`with7 large-play ENS_MEAN r128` has lost its tenth seed (§14.285), the date moves to that cell's
+repair.
