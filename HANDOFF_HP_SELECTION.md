@@ -36213,3 +36213,60 @@ MR's sparsity ladder (`fig_mr_ladder_onecol.pdf`) stays as it is; it has moved t
 **Not requested.**
 - No change to the lanes, the repair lanes or the runs.
 - No change to the branch rule or to what is reported.
+
+### 14.283 §14.282 DONE: Figure 1 panel (a), `fig_overview_a.pdf`
+
+**Renderer:** `results/paper/render_overview.py` (`--target icml`, the default). It never touches
+W&B. Output: `~/Research/loren/icml2027/figures/generated/fig_overview_a.pdf` (uncommitted there),
+copied to `results/paper/out/icml/`.
+
+**Format:**
+- **3.25 × 1.65 in**, one column at its final size, so no `width=` is needed in the LaTeX.
+- Times through usetex, with **Type-1 fonts only** (NimbusRomNo9L). The same sizes, line widths and
+  dataset palette as `fig_replication_full.pdf` (`icml_style.DATASET_STYLE`).
+- No caption or title in the PDF.
+
+**What it draws:**
+- **Left (about 70% of the width):** the movement heuristic's score without terminals at
+  normalization indices 0–7. One line per dataset, each with its own colour, marker and line style
+  (m-play, m-div, l-play, l-div; legend upper left).
+  - Indices 6–7 are on a grey band labelled "reads the terminals", with the label above the data.
+- **Right, on the same y scale:** the fixed-length-cut control on large-diverse (Table 1(b)). For
+  Motion and MR, a filled dot ("as run") is joined to an open dot ("cut at 1,000"). The x label is
+  "l-div".
+- Axis labels: "Normalization index" and "Score (%)". The inset's ticks say "Motion" and "MR", as
+  Table 1 does.
+
+**Asserted:**
+- The grid's values, from `snapshot_grids.json`'s seed-0 no-terminals heuristic grid, equal the
+  rendered `tab_app_normgrid.tex` entries, to the table's one decimal.
+- The cut control's values come from `render_leak_stats.compute`, which itself asserts §14.86's
+  numbers.
+- Every plotted point equals its value.
+- A 300-dpi preview was checked by eye: no collisions.
+
+**The ranges, for the caption** (points; the seed-0 grid, without terminals):
+
+| dataset | indices 0–5 | indices 6–7 |
+|---|---|---|
+| medium-play | 0.2 to 12.1 | 31.9 to 41.2 |
+| medium-diverse | 0.0 to 9.4 | 30.4 to 33.2 |
+| large-play | 0.0 to 0.3 | 15.0 to 19.2 |
+| large-diverse | 0.0 to 0.7 | 12.7 to 15.0 |
+| **all four** | **at most 12.1** | **12.7 to 41.2** |
+
+**Checking the caption's numbers:**
+- **"at most 12" holds** (12.1, m-play at index 3).
+- **"13 to 41" holds after rounding:** the low end is 12.7 (l-div at index 6) and the high end 41.2
+  (m-play at index 7). Written to one decimal, the range would be 12.7 to 41.2.
+
+**One caveat for the caption:**
+- These are the selection grid's **single seed-0 runs**, one run per point, as in appendix B's
+  without-terminals block.
+- The seeds 1–10 cells at each dataset's grid winner differ: 30.3, 32.8, 21.7 and 13.4 (appendix B,
+  "Without, at the grid winner").
+- The cut-control inset, by contrast, shows seeds 1–10 means.
+
+**The cut control (inset), seeds 1–10 means at L10, points:**
+- Motion: 13.4 as run, 0.1 cut at 1,000.
+- MR: 11.4 as run, 2.4 cut at 1,000.
