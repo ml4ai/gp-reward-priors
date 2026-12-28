@@ -36117,3 +36117,37 @@ latest files are unchanged.
 - **Expected end: about 2026-12-30 13:00 UTC.** One agent runs ten seeds, about 6.2 h each.
 - **XS** (`n4udi47i`) is still expected to end about 12-28 07:00 UTC. Until then the box carries
   47 runs, then 46.
+
+### 14.281 Sweep check 2026-12-28 (chk1228): XS DONE; the 2 × 2 at 136/352, its noise ladders begun; XT at 3 of 10; no reading due
+
+**Timing:** 64 min (listing 9 min).
+
+**The box:** 45 running (the nine lanes and XT; XS has ended), median **161k steps/h**.
+
+**Lanes:**
+- **The 2 × 2:** 146 of 352 files launched, **136 complete** (chk1227: 131 launched, 121
+  complete). **No failed runs.**
+  - XA, XB, XD and XE have begun the noise ladder (n01). The other lanes are finishing r16.
+- **XS DONE:** `n4udi47i` has all 10 seeds finished, so `idx7_std_r128_antmaze_medium_diverse_ens_mean`
+  is complete. **The second lost cell is repaired.** XR's cell stays complete.
+- **XT** (`lo3a1spu`): 3 of 10 seeds finished, the fourth running. It ends about **12-30 13:43
+  UTC**.
+- **Added-dataset selection:** 15/15. **Replication:** 332/332. Both unchanged.
+
+**Listing:** 1,213 sweeps were listed. The backfill fetched `alcoh4jm`, which two passes missed;
+no guard fired. Replication cells found: 332 of 332.
+
+**Readouts:** every readout is unchanged from chk1227, line for line. **No reading is due.** The
+latest files are unchanged.
+
+**The 2 × 2:**
+- **ETA:**
+  - The lanes end between **2027-01-09 16:04 and 01-10 17:52 UTC**.
+  - The early three-dataset reading is possible from **2027-01-05 15:29 UTC**.
+  - The positive control's IQL ends **2027-01-14 21:12 UTC**.
+- **The readout:**
+  - 146 of the 2 × 2's cells are seen.
+  - Outstanding usable-dataset cells: **7 for sparsity**, XT's among them, and 120 for noise. Not
+    READY.
+  - The sparsity side of the early reading is about two days of the lanes, and XT, away. The noise
+    side sets the early reading's date.
