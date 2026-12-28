@@ -36180,3 +36180,36 @@ MR's sparsity ladder (`fig_mr_ladder_onecol.pdf`) stays as it is; it has moved t
   and "at most 12" can be checked against it.
 
 **After delivery** the ICML thread replaces the placeholder `\fbox` in Figure 1 with the PDF.
+
+### 14.283 The 2 × 2's sparsity side, read as soon as it is complete (author request, 2026-12-28)
+
+**Why.**
+- The ICML paper's branch rule (`icml2027/WRITING_PLAN.md` §0, fixed 2026-12-20) rests only on
+  sparsity: MR's and the averaging MR ensemble's sparsity verdicts under index 7, and their
+  sparsity Δa. Noise, PT, NMR and Δstd are reported beside it and do not set the branch.
+- Per §14.281, the usable-dataset sparsity cells are 7 short, XT's included, about two days
+  away. The noise side sets the three-dataset reading's date (about 2027-01-05).
+- Reading the sparsity side when it is complete gives the paper about six more days before
+  the abstract deadline (2027-01-14).
+- Nothing about the rule changes.
+
+**Request.**
+1. **When every usable-dataset sparsity cell is complete,** render the sparsity side of
+   §14.242 item 2 and `tab_2x2_sparsity.tex`. "Every cell" means every cell of the 2 × 2 and
+   of its references on medium_play, medium_diverse and large_play, with XT's repaired cell
+   included. Label it "THREE-DATASET READING, SPARSITY ONLY". Report, in this order:
+   - first, MR's and the averaging MR ensemble's verdicts under index 7 (item 2(i), the
+     registered reading's own code), and their Δa, pooled with exact stratified intervals and
+     per dataset with exact 10-seed intervals;
+   - then PT's and NMR's, Δstd for every family, the references in every cell, and the
+     per-dataset rows;
+   - item 2(ii)'s assertion for the rule-N sparsity arms (they must reproduce §14.201).
+
+   Do not label a branch. The author applies the rule.
+2. **The noise side** follows as planned (about 2027-01-05), labelled "THREE-DATASET READING,
+   NOISE". large_diverse's rows fill in when its tails finish, as before.
+3. **At each sweep check until then,** give the expected date of the sparsity reading.
+
+**Not requested.**
+- No change to the lanes, the repair lanes or the runs.
+- No change to the branch rule or to what is reported.
