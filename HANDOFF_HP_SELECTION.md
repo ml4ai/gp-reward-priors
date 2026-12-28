@@ -36214,7 +36214,7 @@ MR's sparsity ladder (`fig_mr_ladder_onecol.pdf`) stays as it is; it has moved t
 - No change to the lanes, the repair lanes or the runs.
 - No change to the branch rule or to what is reported.
 
-### 14.283 §14.282 DONE: Figure 1 panel (a), `fig_overview_a.pdf`
+### 14.284 §14.282 DONE: Figure 1 panel (a), `fig_overview_a.pdf`
 
 **Renderer:** `results/paper/render_overview.py` (`--target icml`, the default). It never touches
 W&B. Output: `~/Research/loren/icml2027/figures/generated/fig_overview_a.pdf` (uncommitted there),
