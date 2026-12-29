@@ -36366,3 +36366,60 @@ From `leak2x2_eta.py` (the 12-28 listing):
 At the first check after 12-30 12:41 UTC: run `extract`, then `item2 --ladder sparsity`. If
 `with7 large-play ENS_MEAN r128` has lost its tenth seed (§14.285), the date moves to that cell's
 repair.
+
+### 14.287 Sweep check 2026-12-29 (chk1229): the 2 × 2 at 153/352; sparsity 2 cells away (XT, and a curve-cache bug, fixed); no reading due
+
+**Timing:** 69 min (listing 10 min).
+
+**The box:** 46 running (the nine lanes and XT), median **159k steps/h**.
+
+**Lanes:**
+- **The 2 × 2:** 163 of 352 files launched, **153 complete** (chk1228: 146 launched, 136
+  complete). **No failed runs.** Every lane is on the noise ladder's n01 level.
+- **XT** (`lo3a1spu`): 7 of 10 seeds finished, the eighth running. It ends about **12-30 10:14
+  UTC**.
+- **XR and XS:** complete. **Added-dataset selection:** 15/15. **Replication:** 332/332.
+
+**Listing:** 1,230 sweeps were listed, and the backfill fetched nothing. Replication cells found:
+332 of 332.
+
+**Readouts:** every readout is unchanged from chk1228, line for line. **No reading is due.** The
+latest files are unchanged.
+
+**§14.285's open question, settled: `with7 large-play ENS_MEAN r128` (`3jvu4drp`, XI) is NOT a
+loss.**
+- The sweep is FINISHED, with all 10 runs finished.
+- The extract read seed 108 (`3mrcbuy5`) with **199 evaluation points**, so the cell read
+  INCOMPLETE (9/10).
+- **The cause was my curve cache (§14.264):**
+  - W&B's sampled history can lag a just-finished run by its last row.
+  - The cache took the curve while step 1,000,000 was not yet indexed. Its key (finished, 4,000
+    history lines) was already final, so the short curve was frozen.
+  - Today W&B returns all 200 rows.
+- **The same happened to one other run:** `styyyyfk` (seed 110 of 2 × 2 sweep `kttf08s9`). Of
+  9,745 cached curves, those two were the only ones short of 200.
+- **It failed safe:** a short curve reads INCOMPLETE, never as a wrong score. No readout or
+  reading used a short curve: every readout is unchanged, and the two runs are 2 × 2 runs that no
+  reading has read yet.
+- **Fixed (`results/iql_score.py`):**
+  - The cache stores only a **whole** curve (200 evaluations, for the score metric). A cached
+    curve that is short is treated as missing and fetched again.
+  - The two short files are deleted. Fetched again through the fix, both runs return 200 points
+    ending at step 1,000,000, and are now cached whole.
+  - Self-tested (a short curve is returned but never cached). Pushed.
+- **This check's `snapshot_2x2.json` still holds the 199**, because it was extracted before the
+  fix. The next extract reads 200, and the cell turns COMPLETE.
+
+**The sparsity-only reading (§14.283):**
+- Outstanding: **2 usable-dataset cells**. One is XT's (7/10); the other is the XI cell above,
+  which completes at the next extract.
+- **Possible from about 2026-12-30 10:14 UTC**, when XT ends.
+- The first check after that time runs `extract`, then `item2 --ladder sparsity`.
+
+**The 2 × 2:**
+- **ETA:**
+  - The lanes end between **2027-01-09 16:18 and 01-10 18:03 UTC**.
+  - The three-dataset noise reading is possible from **2027-01-05 15:47 UTC**.
+  - The positive control's IQL ends **2027-01-14 21:25 UTC**.
+- **The readout:** 163 of the 2 × 2's cells are seen. Outstanding usable-dataset cells: 2 for
+  sparsity and 110 for noise.
