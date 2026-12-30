@@ -36520,3 +36520,67 @@ is needed in any readout.
 
 The relaunch queues and their launcher are built once the order is set. Nothing launches before
 the box is back, the scan is re-run, and the author confirms that no old run process survived.
+
+### 14.290 The relaunch is READY for when the box returns (the author's choice: XT's cell first)
+
+**Built (iqlpref, this section's commit):**
+- **XT retired:** `queues/leak2x2_XT.txt` moved to `queues/retired/`. XT's cell
+  (`idx7_std_r16_antmaze_medium_play_pt`) belongs to lane XD again, whose queue still lists it,
+  ahead of XD's noise cells.
+  - So the cell re-runs **first on XD, on five GPUs**: two waves, about 13 h. Then the sparsity
+    reading follows.
+  - `lane_progress` and the ETA count the cell on XD again. The ETA's repair lanes are now XR and
+    XS only, both complete.
+- **`outage_scan.py --relaunch`** writes `queues/leak2x2_relaunch_<lane>.txt` for each of the nine
+  lanes.
+  - Each holds every cell of the lane's own queue that is not COMPLETE, in the queue's order. Each
+    damaged cell is preceded by `# replaces <sweep> (… finished seeds …; re-run whole)`.
+  - It refuses to write if any sweep is PENDING (something still running). Self-tested.
+- **Written now from the rescan of 2026-12-30 03:36 UTC**, identical to the first scan:
+  **198 cells.** That is 188 not launched and 10 damaged, to be re-run whole (§14.289).
+
+  | lane | cells | first |
+  |---|---|---|
+  | **XD** | 22 | **`idx7_std_r16_antmaze_medium_play_pt` (replaces `lo3a1spu`)**, then `idx7_std_n01_…_medium_play_ens_mean` (replaces `aowv4fmi`) |
+  | XA | 22 | `idx7_cand_n01_…_medium_play_ens_mean` (replaces `4vxqydx6`) |
+  | XB | 22 | `idx7_cand_n01_…_medium_diverse_ens_mean` (replaces `47os25dc`) |
+  | XC | 23 | `idx7_std_n01_…_large_play_pt` (replaces `14f37t26`) |
+  | XE | 21 | `idx7_std_n01_…_medium_diverse_ens_mean` (replaces `sks9n8o7`) |
+  | XF | 22 | `idx7_cand_n01_…_large_play_nmr` (replaces `a07cif5q`) |
+  | XG | 22 | `idx7_std_n01_…_medium_play_nmr` (replaces `7ql9v960`) |
+  | XH | 22 | `idx7_cand_n01_…_medium_diverse_pt` (replaces `ipc0w91t`) |
+  | XI | 22 | `idx7_cand_n01_…_large_play_pt` (replaces `wl73si10`) |
+
+  In every lane the usable-dataset cells come before large_diverse's, as in the original queues.
+  The scan's second report is committed as `results/outage_scan_2026-12-30b.txt`.
+- **`queues/leak2x2_relaunch.sh`** (bash 3 and 4) relaunches the lanes from those files with their
+  own GPU lists, XD first, staggered 20 s apart. Logs: `stage4_queue_<L>_relaunch.log`. **It
+  changes nothing unless:**
+  - no 2 × 2 queue script runs, and the box stays within nine lanes;
+  - **every `# replaces` sweep is in `results/superseded_sweeps.json`**, so no cell can end with two
+    live sweeps;
+  - every queued file exists with its LEAK2X2 mark, and every queue validates (`stage4_queue`
+    DRY_RUN);
+  - every reward model (`best_model.pt`, seeds 101–110) exists;
+  - no relaunch log exists yet.
+- **Tested on the Mac,** with stand-ins for `pgrep` and the reward models:
+  - as now it REFUSES, naming all ten damaged sweeps as not superseded;
+  - with them superseded in a temporary copy, the dry run passes and would start XD, XA, XB, XC,
+    XE, XF, XG, XH and XI, XD first with XT's cell.
+
+**At the restart, in order:**
+1. **Box:** `git pull --recurse-submodules`.
+2. **Box, confirm that nothing of the old lanes survived** (expect no output after a reboot):
+   `pgrep -af "stage4_queue|wandb agent|iql_eval.py" | grep -v pgrep`
+3. **Mac (Claude):**
+   - re-run `outage_scan.py --relaunch` (the queues are rewritten only if anything changed);
+   - add the ten damaged sweeps to `results/superseded_sweeps.json` (now that the author has
+     confirmed step 2);
+   - push.
+4. **Box:** `git pull --recurse-submodules`, then `DRY_RUN=1 ./queues/leak2x2_relaunch.sh`, then
+   `./queues/leak2x2_relaunch.sh`.
+5. **The first check after restart + about 13 h:** XD's first cell completes. Then `extract` and
+   `item2 --ladder sparsity`: the sparsity-only reading (§14.283).
+
+**Still open:** large_diverse's scope if the outage runs long (§14.288, decision 3). The relaunch
+queues keep its cells last in every lane, so dropping them later is a cut at each queue's tail.
