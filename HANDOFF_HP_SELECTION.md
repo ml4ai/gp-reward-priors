@@ -36423,3 +36423,87 @@ loss.**
   - The positive control's IQL ends **2027-01-14 21:25 UTC**.
 - **The readout:** 163 of the 2 × 2's cells are seen. Outstanding usable-dataset cells: 2 for
   sparsity and 110 for noise.
+
+### 14.288 THE BOX IS DOWN (university cybersecurity incident, 2026-12-29): what survived, what must be re-run
+
+**What happened (author, 2026-12-29):**
+- A cybersecurity incident at the university. Every university-owned machine was ordered shut
+  down, the GPU box included, and the running experiments stopped.
+- The author saw crashed runs on W&B.
+- **Nothing runs until the box is back.** The scan below reads W&B only, from the Mac.
+
+**`results/outage_scan.py`** (new, read-only, self-tested):
+- Every 2 × 2 file and repair-lane cell is matched to its sweep(s) through `iql_sweeps`.
+- Each is classed COMPLETE, DAMAGED (a seed crashed, failed, or still "running" with no heartbeat
+  for 2 h), PENDING or NOT LAUNCHED, per lane in queue order, with each damaged cell's seeds
+  finished. No score is read.
+- The first report is committed as `results/outage_scan_2026-12-30.txt`.
+
+**The first scan (2026-12-30 03:01 UTC):**
+- **The box stopped at about 2026-12-29 19:27 UTC**, the last heartbeat of any 2 × 2 run.
+- **352 files: 154 COMPLETE, 10 DAMAGED, 0 PENDING, 188 NOT LAUNCHED.**
+- Everything finished before the shutdown is intact on W&B, and in the 12-27 backup up to that
+  date. The 10 damaged sweeps still show RUNNING on W&B, with every unfinished run frozen at
+  19:27.
+
+| lane | damaged cell (sweep) | seeds finished |
+|---|---|---|
+| **XT** | **`idx7_std_r16_antmaze_medium_play_pt` (`lo3a1spu`)**, the sparsity reading's last cell | **7 of 10** (108 cut mid-run; 109–110 not started) |
+| XA | `idx7_cand_n01_antmaze_medium_play_ens_mean` (`4vxqydx6`) | 5 |
+| XB | `idx7_cand_n01_antmaze_medium_diverse_ens_mean` (`47os25dc`) | 5 |
+| XC | `idx7_std_n01_antmaze_large_play_pt` (`14f37t26`) | 5 |
+| XD | `idx7_std_n01_antmaze_medium_play_ens_mean` (`aowv4fmi`) | 2 |
+| XE | `idx7_std_n01_antmaze_medium_diverse_ens_mean` (`sks9n8o7`) | 0 |
+| XF | `idx7_cand_n01_antmaze_large_play_nmr` (`a07cif5q`) | 5 |
+| XG | `idx7_std_n01_antmaze_medium_play_nmr` (`7ql9v960`) | 0 |
+| XH | `idx7_cand_n01_antmaze_medium_diverse_pt` (`ipc0w91t`) | 5 |
+| XI | `idx7_cand_n01_antmaze_large_play_pt` (`wl73si10`) | 0 |
+
+The scan also lists XT's cell under XD, because XD's queue still names it. It counts once.
+
+**What stands:**
+- **The sparsity side:** every usable-dataset sparsity and reference cell is complete except
+  XT's. The XI ensemble cell is complete (§14.287). **The sparsity reading needs only XT's cell.**
+- **The noise side:** about 110 usable-dataset cells, the 9 damaged n01 cells among them, plus
+  large_diverse's.
+- **The work left:** 188 cells not launched plus 10 to re-run, about 1,980 runs. At nine lanes
+  (about 12.5 h a cell), that is about 11 days of the box. The usable noise cells come first in
+  every queue, about 6 days.
+
+**Rough dates after the box returns on day D** (to be measured by the ETA once it runs):
+- **The sparsity reading:** about D + 13 h if XT's cell runs first on a 5-GPU lane (two waves),
+  or D + 6–7 h if only its three missing seeds are re-run.
+- **The three-dataset noise reading:** about D + 6 days.
+- **The lanes' end:** about D + 11 days. The positive control follows (about 5 days of IQL), so
+  it ends about D + 16 days.
+- **Against the deadlines** (abstract 01-14, paper 01-22, the positive-control cutoff 01-18), the
+  positive control fits only if D is no later than about 01-02, and the full 2 × 2 by 01-14 needs
+  D by about 01-03.
+
+**When the box is back** (before any launch):
+1. Re-run the scan: `python results/outage_scan.py --out results/outage_scan_<date>.txt`. W&B
+   marks crashed runs late, and processes on the box may have died differently.
+2. The `stage4_queue` processes are gone, and the old lanes' logs block the launchers by design.
+   A relaunch needs new queue files holding each lane's remaining cells in the same order, and a
+   launcher. Not built yet, because it depends on the decisions below.
+3. The 10 damaged sweeps are superseded (§14.73) once the author confirms on the box that no
+   process of theirs survived. Their RUNNING state on W&B can stay; new sweeps replace them, and
+   no agent will join them.
+4. If the university requires credential rotation: the box's `~/.netrc` holds a W&B API key, and
+   a new key must go on the box and the Mac.
+
+**DECISIONS FOR THE AUTHOR:**
+1. **The damaged cells: whole-cell re-runs (§14.73) or missing seeds only.**
+   - Whole cells cost 100 runs. Missing seeds only cost 63 runs (XE, XG and XI have no seed
+     finished, so they cost the same either way). The saving is about 37 runs, under a day of one
+     lane.
+   - Missing seeds only also needs merge code in the readouts (two sweeps per cell), which
+     §14.73 avoided on purpose.
+   - **Claude's recommendation: whole cells for the nine n01 cells. For XT's cell, decide by how
+     much the sparsity reading's date matters: whole on a 5-GPU lane is about 13 h, or its three
+     seeds alone about 6–7 h.**
+2. **The order after restart:** XT's cell first (the sparsity reading), then each lane's queue as
+   it was (usable noise cells before large_diverse), then the positive control.
+3. **Scope, if the box is out long:** large_diverse's 2 × 2 cells (88 files, 880 runs) sit last in
+   every queue. Dropping them cuts about 4 days of the box; the paper's branch rule uses only the
+   three usable datasets.
