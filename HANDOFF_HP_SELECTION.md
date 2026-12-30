@@ -36507,3 +36507,16 @@ The scan also lists XT's cell under XD, because XD's queue still names it. It co
 3. **Scope, if the box is out long:** large_diverse's 2 × 2 cells (88 files, 880 runs) sit last in
    every queue. Dropping them cuts about 4 days of the box; the paper's branch rule uses only the
    three usable datasets.
+
+### 14.289 DECIDED (author, 2026-12-30): the damaged cells are re-run whole
+
+§14.288's decision 1: **all ten damaged cells, XT's included, are re-run whole** (§14.73's
+standing rule), each as a fresh sweep of its unchanged file. That is 100 runs, and no merge code
+is needed in any readout.
+
+**Still open:**
+- the order after restart (Claude recommends XT's cell first, on a 5-GPU lane);
+- the scope, if the outage runs long (large_diverse's cells).
+
+The relaunch queues and their launcher are built once the order is set. Nothing launches before
+the box is back, the scan is re-run, and the author confirms that no old run process survived.
